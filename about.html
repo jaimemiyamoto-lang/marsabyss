@@ -475,6 +475,29 @@
             opacity: 0;
             pointer-events: none;
         }
+
+        @media screen and (max-width: 768px) {
+            html,
+            body {
+                height: auto;
+                min-height: 100%;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+
+            .about-content {
+                position: relative;
+                top: auto;
+                left: auto;
+                transform: none;
+                width: 90%;
+                max-width: 800px;
+                max-height: none;
+                margin: 120px auto 100px;
+                box-sizing: border-box;
+                overflow: visible;
+            }
+        }
     </style>
 </head>
 
