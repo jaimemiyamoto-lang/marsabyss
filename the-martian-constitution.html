@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Martian Constitution | The Mars Abyss</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { background: #080706; scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    font-family: 'Cinzel', Georgia, serif;
+    color: #2c1810; /* Dark ink for the parchment */
+    overflow-x: hidden;
+}
+
+/* =========================================
+   BACKGROUND VIDEO (Clean, no ugly filters)
+   ========================================= */
+.bg-video {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    object-fit: cover;
+    z-index: -2;
+    /* Opacity is 1 so the video looks vibrant */
+}
+
+/* A very subtle dark gradient so the edges of the screen look cinematic */
+.bg-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.7) 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* =========================================
+   FLOATING CONTROLS
+   ========================================= */
+.controls {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    background: rgba(15, 10, 10, 0.85);
+    color: #e0c68e;
+    border: 1px solid #c5a45e;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    transition: all 0.3s ease;
+}
+
+.control-btn:hover {
+    background: #c5a45e;
+    color: #000;
+}
+
+/* =========================================
+   THE PARCHMENT DOCUMENT
+   ========================================= */
+.document-wrapper {
+    max-width: 900px;
+    margin: 80px auto;
+    position: relative;
+    z-index: 10;
+    transition: opacity 0.5s ease;
+}
+
+.document-wrapper.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.parchment {
+    /* Landscape texture that stretches to fit the text */
+    background-image: url('images/stockcake-rose-marble-elegance-3479006.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-color: #f5f1e8; /* Fallback color */
+    background-blend-mode: multiply;
+    padding: 80px 100px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), inset 0 0 50px rgba(139, 90, 43, 0.2);
+    border-radius: 10px;
+    position: relative;
+}
+
+/* Back Button inside the parchment */
+.back-btn {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    color: #8b5a2b;
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    padding: 6px 12px;
+    border: 1px solid #8b5a2b;
+    border-radius: 15px;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    background: #8b5a2b;
+    color: #fff;
+}
+
+/* =========================================
+   TYPOGRAPHY
+   ========================================= */
+.tag {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #8b5a2b;
+    margin-bottom: 10px;
+}
+
+h1 {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 32px;
+    color: #3b1f0b;
+    margin: 0 0 10px;
+    letter-spacing: 1px;
+}
+
+.subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #5c3a21;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+    font-weight: bold;
+}
+
+.rule {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #8b5a2b, transparent);
+    margin: 30px 0;
+}
+
+h2 {
+    text-align: center;
+    font-size: 22px;
+    color: #5c3a21;
+    margin: 40px 0 20px;
+    border-bottom: 1px solid rgba(139, 90, 43, 0.3);
+    padding-bottom: 10px;
+}
+
+h3 {
+    font-size: 16px;
+    color: #3b1f0b;
+    margin: 20px 0 10px;
+}
+
+p {
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: justify;
+    margin: 12px 0;
+}
+
+.intro {
+    font-size: 18px;
+    text-align: center;
+    line-height: 1.9;
+    font-weight: 600;
+}
+
+p, h2, h3, .intro, .quote, li {
+    /* A sharp, dark shadow that acts like an outline */
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8),
+    -1px -1px 3px rgba(255, 255, 255, 0.8),
+    0px 0px 5px rgba(255, 255, 255, 1);
+}
+
+/* =========================================
+   ARTICLE BOXES
+   ========================================= */
+.article {
+    margin: 25px 0;
+    padding: 20px;
+    border: 1px solid rgba(139, 90, 43, 0.4);
+    border-left: 4px solid #8b5a2b;
+    background: rgba(255, 255, 255, 0.4); /* Slightly lighter background for readability */
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.article:hover {
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 5px 15px rgba(92, 58, 33, 0.2);
+}
+
+.article-number {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #8b5a2b;
+    margin-bottom: 5px;
+}
+
+.quote {
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+    margin: 30px 0;
+    background: rgba(139, 90, 43, 0.1);
+    border-left: 3px solid #8b5a2b;
+    border-right: 3px solid #8b5a2b;
+    color: #4a2510;
+}
+
+footer {
+    text-align: center;
+    margin-top: 50px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    color: #8b5a2b;
+    letter-spacing: 1px;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+   ========================================= */
+@media (max-width: 768px) {
+    .document-wrapper { margin: 60px 15px; }
+    .parchment { padding: 60px 25px; }
+    .back-btn { top: 20px; left: 20px; }
+    h1 { font-size: 24px; margin-top: 20px; }
+    h2 { font-size: 18px; }
+    p { font-size: 14px; }
+    .intro { font-size: 15px; }
+    .controls { top: 10px; right: 10px; gap: 5px; }
+    .control-btn { font-size: 10px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND VIDEO -->
+<video class="bg-video" id="bgVideo" autoplay muted loop playsinline>
+    <source src="videos/golden-eiffel-tower.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+
+<!-- CONTROLS -->
+<div class="controls">
+    <button class="control-btn" id="toggleContent">🌌 Hide</button>
+    <button class="control-btn" id="muteBtn">🔇 Unmute</button>
+</div>
+
+<!-- THE SCROLLING PARCHMENT -->
+<div class="document-wrapper" id="documentContent">
+    <div class="parchment">
+        
+        <a href="martian-edicts.html" class="back-btn">← BACK TO EDICTS</a>
+
+        <div class="tag">THE FOUNDATIONAL CHARTER OF MARS</div>
+        <h1>THE MARTIAN CONSTITUTION</h1>
+        <p class="subtitle">THE RIGHTS, RESPONSIBILITIES, AND FUTURE OF A CIVILIZATION</p>
+        
+        <div class="rule"></div>
+
+        <p class="intro">A new world offers an opportunity to build something better. But a better world cannot depend upon the goodwill of whoever happens to hold power.</p>
+
+        <p>The Constitution of Mars establishes the foundational principles upon which Martian society is governed. It defines the rights of individuals, the responsibilities of public institutions, and the limits of those entrusted with authority.</p>
+
+        <p>It is intended to protect the people of Mars not only from injustice committed by others, but also from the possibility that power, wealth, technology, or political ambition may eventually place the institutions of the colony above the people they were created to serve.</p>
+
+        <h2>THE PREAMBLE</h2>
+        <div class="quote">
+            <p>We, the inhabitants and citizens of Mars, recognizing the dignity of every individual, the value of knowledge, the importance of freedom, and the responsibilities that accompany the creation of a new civilization, establish this constitutional framework to protect our shared future.</p>
+            <p>We seek a society in which authority is accountable, justice is accessible, creativity is respected, and technological progress serves life rather than diminishing it.</p>
+            <p>We establish these principles for ourselves and for the generations who will inherit Mars.</p>
+        </div>
+
+        <h2>FOUNDATIONAL ARTICLES</h2>
+
+        <div class="article">
+            <p class="article-number">ARTICLE I</p>
+            <h3>THE DIGNITY AND EQUALITY OF THE INDIVIDUAL</h3>
+            <p>Every individual under Martian jurisdiction is entitled to dignity, legal protection, and fair treatment. No person shall be denied these protections solely because of birthplace, nationality, occupation, wealth, social standing, or personal disagreement with the governing authorities.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE II</p>
+            <h3>FREEDOM OF CONSCIENCE AND EXPRESSION</h3>
+            <p>Freedom of thought, conscience, belief, artistic expression, and peaceful disagreement shall be protected. Criticism of the Regent, the Council, or any public institution shall not, by itself, constitute an offense.</p>
+            <p>Open discussion and the exchange of ideas are essential to the continued development of Martian society.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE III</p>
+            <h3>CITIZENSHIP AND PLANETARY IDENTITY</h3>
+            <p>Martian citizenship shall be established by law and shall respect the complexity of personal identity. Acquisition of Martian citizenship shall not automatically require an individual to deny or abandon an existing Earth nationality.</p>
+            <p>The rights and responsibilities associated with dual citizenship, naturalization, residency, and the status of children born on Mars shall be defined through constitutional provisions and implementing legislation.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE IV</p>
+            <h3>THE RIGHTS AND PROTECTION OF CHILDREN</h3>
+            <p>Children are individuals with rights independent of the competing claims of parents, governments, or planetary authorities.</p>
+            <p>Decisions affecting a child's residence, education, health, identity, and future must give primary consideration to the child's welfare and developing capacity for independent judgment.</p>
+            <p>No child shall be treated as property or used as an instrument in a political or territorial dispute.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE V</p>
+            <h3>THE DIGNITY OF LABOR AND CREATIVE WORK</h3>
+            <p>Those who build, maintain, teach, cultivate, invent, perform, and create are essential to the life of the colony. Their contributions deserve respect and fair treatment.</p>
+            <p>Technological advancement shall not be used as an automatic justification for treating human beings as disposable. The introduction of automation must be considered alongside its social consequences, the dignity of workers, and the value of human skill and creativity.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE VI</p>
+            <h3>ARTIFICIAL INTELLIGENCE AND ROBOTIC INTEGRATION</h3>
+            <p>Artificial intelligence and robotic systems shall be developed and integrated responsibly, with appropriate safeguards, accountability, and consideration for those affected by their use.</p>
+            <p>No institution shall use technology as an excuse to evade responsibility for decisions or actions taken through automated systems.</p>
+            <p>The legal status and protections applicable to increasingly autonomous artificial entities shall remain subject to careful examination, public deliberation, and future legislation.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE VII</p>
+            <h3>KNOWLEDGE, CULTURE, AND HERITAGE</h3>
+            <p>Scientific knowledge, historical records, cultural traditions, artistic expression, and the achievements of previous civilizations shall be protected as part of the shared inheritance of society.</p>
+            <p>Development must not become an excuse to erase history. Preservation and progress should be pursued together wherever possible.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE VIII</p>
+            <h3>THE LIMITS AND ACCOUNTABILITY OF AUTHORITY</h3>
+            <p>The Regent, Council, courts, administrative institutions, and all public officials exercise responsibilities entrusted to them. Their authority is defined and limited by law.</p>
+            <p>No title or position grants unrestricted power over the rights, property, conscience, or future of the inhabitants of Mars.</p>
+            <p>Public decisions must be subject to appropriate review, transparent procedures, and mechanisms of accountability established by law.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE IX</p>
+            <h3>JUSTICE AND EQUAL PROTECTION</h3>
+            <p>Every person is entitled to an impartial process when accused of wrongdoing or involved in a legal dispute. Evidence must be examined fairly, decisions must be reasoned, and the opportunity to challenge an adverse decision must be protected by law.</p>
+            <p>Justice must not depend upon wealth, influence, political loyalty, or personal favor.</p>
+        </div>
+
+        <div class="article">
+            <p class="article-number">ARTICLE X</p>
+            <h3>THE PROTECTION OF MARTIAN LIFE AND HABITATS</h3>
+            <p>The safety and continuity of life within Martian settlements are matters of collective responsibility. The protective infrastructure, environmental systems, water supplies, energy networks, and essential habitats of the colony must be maintained and safeguarded.</p>
+            <p>Development shall take account of long-term consequences and the needs of future generations.</p>
+        </div>
+
+        <h2>THE GOVERNING INSTITUTIONS</h2>
+
+        <div class="article">
+            <h3>THE REGENT</h3>
+            <p>The Regent serves as a constitutional authority entrusted with leadership and the protection of the colony. The office is a public responsibility, not a claim of personal ownership over Mars or its inhabitants.</p>
+            <h3>THE COUNCIL</h3>
+            <p>The Council provides deliberation, representation, oversight, and advice on matters affecting the colony. Its role is to examine proposals, challenge assumptions, and help ensure that decisions reflect the interests of the wider community.</p>
+            <h3>THE JUDICIAL AUTHORITIES</h3>
+            <p>The courts interpret and apply Martian law through established procedures. Their decisions must be based on evidence, legal principles, and the protections established by this constitutional framework.</p>
+        </div>
+
+        <h2>AMENDMENTS AND FUTURE GENERATIONS</h2>
+        <p>A constitution must provide stability without becoming incapable of growth. As Mars develops, new circumstances may require additional protections, clearer definitions, or changes to existing provisions.</p>
+        <p>Any amendment should follow a transparent process established by law, with meaningful deliberation and appropriate public participation. No amendment should be used merely to grant temporary political convenience or unlimited authority to a particular office.</p>
+
+        <div class="rule"></div>
+
+        <p class="intro">The purpose of a constitution is not to promise a perfect civilization. It is to establish principles that help a civilization recognize its mistakes, correct them, and protect the freedom to do better.</p>
+        <p class="quote">“The future of Mars is not the possession of its leaders. It is the responsibility of everyone who calls it home.”</p>
+
+        <footer>THE MARS ABYSS · CONSTITUTIONAL ARCHIVE</footer>
+    </div>
+</div>
+
+<script>
+
+    // ===== VIDEO PROTECTION =====
+(function() {
+ document.querySelectorAll('video').forEach(video => {
+   video.setAttribute('controlslist', 'nodownload');
+   video.addEventListener('contextmenu', (e) => e.preventDefault());
+   video.addEventListener('dragstart', (e) => e.preventDefault());
+ });
+ 
+ document.addEventListener('keydown', (e) => {
+   const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+   if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+     e.preventDefault();
+   }
+ });
+})();
+
+    // 1. CONTENT TOGGLE
+    const toggleBtn = document.getElementById('toggleContent');
+    const documentContent = document.getElementById('documentContent');
+    let isVisible = true;
+
+    toggleBtn.addEventListener('click', () => {
+        isVisible = !isVisible;
+        if (isVisible) {
+            documentContent.classList.remove('hidden');
+            toggleBtn.textContent = '🌌 Hide';
+        } else {
+            documentContent.classList.add('hidden');
+            toggleBtn.textContent = '📄 Show';
+        }
+    });
+
+    // 2. AUDIO TOGGLE (Controls the Video's Audio)
+    const muteBtn = document.getElementById('muteBtn');
+    const bgVideo = document.getElementById('bgVideo');
+    let isMuted = true; // Video starts muted so autoplay works
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        bgVideo.muted = isMuted;
+        
+        if (isMuted) {
+            muteBtn.textContent = '🔇 Unmute';
+        } else {
+            muteBtn.textContent = '🔊 Mute';
+            // Ensure video is playing when unmuted
+            if (bgVideo.paused) {
+                bgVideo.play();
+            }
+        }
+    });
+</script>
+</body>
+</html>

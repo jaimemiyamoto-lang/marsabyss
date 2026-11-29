@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Child of Two Worlds | Martian Legal Case | The Mars Abyss</title>
+<meta name="description" content="Case file: the first interplanetary custody dispute, and the Regent's decree that a child of two worlds will one day choose her own star.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --gold: #e0c68e;
+    --sand: #e7d6c9;
+    --space: #0d0e14;
+    --mars-red: #9c3b2b;
+    --mars-red-light: #ff8a73;
+    --earth-blue: #2b5c9c;
+    --earth-blue-light: #7fb0ee;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: 100%; overflow-x: hidden; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: transparent; /* Let the video show through */
+    color: var(--sand);
+    line-height: 1.75;
+}
+
+/* Mars crust tint layer under the video */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background: linear-gradient(rgba(13, 14, 20, 0.8), rgba(13, 14, 20, 0.9)),
+    url('images/mars-texture.jpg') center / cover no-repeat;
+}
+
+/* VIDEO BACKGROUND - Restored */
+.video-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    opacity: 0.65; 
+    pointer-events: none;
+}
+
+/* ===== DESKTOP MENU - MARBLE ===== */
+nav.top-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    flex-wrap: nowrap;
+    padding: 0.6rem 0;
+    
+    /* Lighter gradient so the gold/black marble shows clearly */
+    background: linear-gradient(rgba(10, 10, 15, 0.3), rgba(10, 10, 15, 0.3)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center / cover no-repeat;
+    
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--gold);
+    z-index: 1001;
+}
+
+nav.top-menu a {
+    color: #f5f5f5;
+    text-decoration: none;
+    font-size: 1.1rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+nav.top-menu a.active,
+nav.top-menu a:hover { color: var(--gold); background: transparent; }
+
+.dropdown { position: relative; display: inline-block; }
+.dropdown > a, .dropdown { display: flex; align-items: center; height: 100%; }
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background: rgba(26, 26, 26, 0.98);
+    min-width: 140px;
+    z-index: 1001;
+    border-radius: 4px;
+    border: 2px solid var(--gold);
+    top: 100%;
+    left: 0;
+    backdrop-filter: blur(5px);
+    padding: 4px 0;
+}
+.dropdown .dropdown .dropdown-content { position: absolute; left: 0; top: 100%; width: 100%; }
+.dropdown-content a {
+    color: #f5f5f5;
+    padding: 3px 5px;
+    text-decoration: none;
+    display: block;
+    transition: background-color 0.3s ease;
+    font-size: 0.7rem;
+    line-height: 1;
+}
+.dropdown-content a:hover { background: rgba(224, 198, 142, 0.6); color: #fff; }
+.dropdown:hover .dropdown-content { display: block; }
+
+/* ===== BUTTONS - MARBLE ===== */
+.audio-controls, .content-toggle { position: fixed; z-index: 1002; }
+.audio-controls { bottom: 80px; right: 20px; }
+.content-toggle { top: 80px; right: 20px; }
+
+.audio-btn, .toggle-btn {
+    /* Using the card body marble texture for the buttons */
+    background: linear-gradient(rgba(15, 15, 20, 0.6), rgba(15, 15, 20, 0.6)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center / cover no-repeat;
+    border: 2px solid var(--gold);
+    color: #f5e6c4;
+    padding: 11px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(6px);
+    font-size: 0.9rem;
+    font-weight: 600;
+    box-shadow: 0 0 12px rgba(224, 198, 142, 0.2);
+}
+
+.audio-btn:hover, .toggle-btn:hover {
+    background: linear-gradient(rgba(10, 10, 15, 0.4), rgba(10, 10, 15, 0.4)),
+                url('images/stockcake-rose-marble-elegance-3479006.jpg') center / cover no-repeat;
+    color: #fff;
+    border-color: #fff0c2;
+    box-shadow: 0 0 18px rgba(224, 198, 142, 0.45);
+    transform: translate(-2px);
+}
+
+.hidden { display: none !important; }
+
+/* ===== HAMBURGER MENU ===== */
+.mobile-nav { display: none; position: fixed; top: 15px; left: 15px; z-index: 1002; }
+.hamburger-btn {
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid var(--gold);
+    border-radius: 4px;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    animation: plasmaPulse 3s infinite ease-in-out;
+}
+.hamburger-btn span {
+    display: block;
+    width: 25px;
+    height: 2px;
+    background: var(--gold);
+    margin: 3px 0;
+    box-shadow: 0 0 5px rgba(224, 198, 142, 0.5);
+}
+.hamburger-btn:hover { background: rgba(255, 77, 77, 0.2); border-color: #ff4d4d; }
+.hamburger-btn:hover span { background: #ff4d4d; }
+
+@keyframes plasmaPulse {
+    0% { box-shadow: 0 0 8px #e0c68e, 0 0 0 2px rgba(224, 198, 142, 0.3); border-color: rgba(224, 198, 142, 0.5); }
+    50% { box-shadow: 0 0 15px rgba(224, 198, 142, 0.6), 0 0 25px rgba(224, 198, 142, 0.2); border-color: #e0c68e; }
+    100% { box-shadow: 0 0 8px rgba(224, 198, 142, 0.3); border-color: rgba(224, 198, 142, 0.5); }
+}
+
+.mobile-menu {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 300px;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.95),
+                url('images/stockcake-golden-marble-veins-3785977.jpg');
+    border-right: 3px solid var(--gold);
+    padding: 20px;
+    transition: left 0.4s ease;
+    z-index: 1003;
+    overflow-y: auto;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 20px rgba(224, 198, 142, 0.2);
+}
+.mobile-menu.active { left: 0; }
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    position: relative;
+}
+.menu-header::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #e0c68e, #ff4d4d, #e0c68e, transparent);
+    box-shadow: 0 0 10px #e0c68e;
+    animation: pulseDivider 2s infinite ease-in-out;
+}
+@keyframes pulseDivider {
+    0%, 100% { opacity: 0.4; box-shadow: 0 0 5px #e0c68e; }
+    50% { opacity: 1; box-shadow: 0 0 15px #e0c68e, 0 0 25px #ff4d4d; }
+}
+.menu-header h3 { color: var(--gold); font-family: 'Orbitron', sans-serif; font-size: 1rem; text-shadow: 0 0 8px rgba(224, 198, 142, 0.5); }
+.close-menu {
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    font-size: 1.5rem;
+    cursor: pointer;
+    width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+.close-menu:hover { background: rgba(255, 77, 77, 0.2); color: #ff4d4d; transform: rotate(90deg); }
+.menu-content { margin-bottom: 20px; }
+.menu-section { margin-bottom: 10px; }
+.menu-section .main-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ff4d4d;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 3px solid #ff4d4d;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.menu-section .main-title.active { 
+    background: rgba(224, 198, 142, 0.2); 
+    border-left-color: #fff; 
+    color: #fff; 
+}
+.menu-section .main-title:hover {
+    color: #fff4d0;
+    background: linear-gradient(90deg, rgba(224, 198, 142, 0.22), rgba(224, 77, 77, 0.16), rgba(224, 198, 142, 0.08));
+    border-left-color: var(--gold);
+    box-shadow: 0 0 8px rgba(224, 198, 142, 0.35), 0 0 18px rgba(255, 77, 77, 0.2);
+    text-shadow: 0 0 8px rgba(255, 210, 130, 0.8);
+    transform: translateX(5px);
+}
+.menu-section .main-title:hover::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold), 0 0 16px #ff4d4d;
+    animation: menuPulse 1.2s infinite ease-in-out; 
+}
+@keyframes menuPulse {
+    0%, 100% { opacity: 0.45; box-shadow: 0 0 5px var(--gold); }
+    50% { opacity: 1; box-shadow: 0 0 12px var(--gold), 0 0 22px #ff4d4d; }
+}
+.menu-section .sub-menu a { display: block; color: #e0d5c0; padding: 8px 12px; text-decoration: none; font-size: 0.9rem; border-radius: 4px; }
+.menu-section .sub-menu a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.menu-section .sub-menu a.active { color: #ff4d4d; }
+.toggle-icon { font-size: 1.2rem; color: inherit; }
+.menu-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    position: relative;
+    text-align: center;
+    color: var(--gold);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    text-shadow: 0 0 5px rgba(224, 198, 142, 0.5);
+}
+.menu-footer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #e0c68e, #ff4d4d, #e0c68e, transparent);
+    box-shadow: 0 0 10px #e0c68e;
+    animation: pulseDivider 2s infinite ease-in-out;
+}
+.pulse { display: inline-block; width: 8px; height: 8px; background: #ff4d4d; border-radius: 50%; margin-right: 8px; animation: blink 1.5s infinite; box-shadow: 0 0 10px #ff4d4d; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+@media (max-width: 992px) {
+    nav.top-menu { display: none; }
+    .mobile-nav { display: block; }
+}
+
+/* ===== THE CASE FILE ===== */
+.case-wrap { max-width: 880px; margin: 110px auto 60px; padding: 0 16px; }
+.back-link {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+.back-link:hover { color: #fff; }
+
+.legal-card {
+    background: rgba(20, 20, 25, 0.92);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 30px rgba(224, 198, 142, 0.18), 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* =========================================
+   HEADER MARBLE (Pink/Red)
+   ========================================= */
+.card-header {
+    position: relative;
+    padding: 28px 24px 30px;
+    text-align: center;
+    color: #fff;
+    
+    /* Lighter overlay so the pink/red marble shines */
+    background: linear-gradient(rgba(10, 10, 15, 0.20), rgba(10, 10, 15, 0.20)),
+                url('images/stockcake-elegant-marble-texture-1391447.jpg') center / cover no-repeat;
+}
+.card-header::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 4px;
+    background: linear-gradient(to right, var(--sand) 50%, transparent 50%);
+    background-size: 20px 100%;
+}
+.archive-label { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; letter-spacing: 3px; opacity: 0.85; }
+.card-header h1 { font-family: 'Orbitron', sans-serif; font-size: 1.9rem; letter-spacing: 1px; margin: 6px 0 4px; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+.card-sub { font-size: 1rem; font-style: italic; opacity: 0.95; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
+.docket {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 22px;
+    margin-top: 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+}
+.stamp {
+    display: inline-block;
+    border: 3px solid rgba(255, 90, 70, 0.9);
+    color: rgba(255, 110, 90, 0.95);
+    padding: 1px 12px;
+    border-radius: 4px;
+    transform: rotate(-5deg);
+    font-weight: 700;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+/* =========================================
+   CARD BODY MARBLE (The Black Area)
+   ========================================= */
+.card-body {
+    padding: 30px;
+    
+    /* Lighter overlay for the black/white/gold marble */
+    background: linear-gradient(rgba(15, 15, 20, 0.55), rgba(15, 15, 20, 0.55)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center / cover no-repeat;
+}
+
+.legal-section {
+    margin-bottom: 26px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid rgba(224, 198, 142, 0.2);
+}
+.legal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+.section-title {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    color: var(--gold);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+}
+.section-title::before {
+    content: "";
+    flex: 0 0 12px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    margin-right: 10px;
+    box-shadow: 0 0 10px currentColor;
+}
+.background .section-title::before { background: #2b5c9c; color: #2b5c9c; }
+.conflict .section-title::before { background: #9c3b2b; color: #9c3b2b; }
+.amendment .section-title::before { background: #e9a621; color: #e9a621; }
+.arguments .section-title::before { background: #2b9c8a; color: #2b9c8a; }
+.regent .section-title::before { background: #6b2b9c; color: #6b2b9c; }
+.decree .section-title::before { background: #9c2b5c; color: #9c2b5c; }
+.exhibits .section-title::before { background: #888; color: #888; }
+
+.legal-section p { margin-bottom: 12px; }
+.legal-section p:last-child { margin-bottom: 0; }
+
+.quote {
+    font-style: italic;
+    border-left: 4px solid var(--gold);
+    background: rgba(224, 198, 142, 0.06);
+    padding: 12px 18px;
+    margin: 16px 0;
+    border-radius: 0 8px 8px 0;
+}
+
+.arg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+.arg {
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.35);
+}
+.arg h3 { font-size: 0.95rem; margin-bottom: 8px; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+.arg.pro-mars { border-left: 4px solid #ff4d4d; }
+.arg.pro-mars h3 { color: var(--mars-red-light); }
+.arg.pro-earth { border-left: 4px solid #4d79ff; }
+.arg.pro-earth h3 { color: var(--earth-blue-light); }
+.arg p { font-style: italic; font-size: 0.97rem; }
+
+/* =========================================
+   THE SPECIFIC SECTION TEXTURES
+   ========================================= */
+
+/* 1. KEY CONFLICT MARBLE (Pastel Swirl) */
+.conflict {
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 26px;
+    background: linear-gradient(rgba(10, 10, 15, 0.4), rgba(10, 10, 15, 0.4)),
+                url('images/stockcake-pastel-marble-swirls-5406471.jpg') center / cover no-repeat;
+    border: 1px solid rgba(224, 198, 142, 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* 2. PRO MARS MARBLE (Rose/Orange) */
+.arg.pro-mars {
+    background: linear-gradient(rgba(10, 10, 15, 0.4), rgba(10, 10, 15, 0.4)),
+                url('images/stockcake-rose-marble-elegance-3479006.jpg') center / cover no-repeat;
+    border: 2px solid rgba(255, 77, 77, 0.3);
+    border-left: 4px solid #ff4d4d;
+}
+
+.arg.pro-earth {
+    /* Marble texture with overlay */
+    background: linear-gradient(rgba(10, 10, 15, 0.4), rgba(10, 10, 15, 0.4)),
+    url('images/stockcake-elegant-marble-texture-768425.jpg') center / cover no-repeat;
+    /* Thick blue border */
+    border-left: 4px solid #4d79ff;
+    border-top: 1px solid rgba(79, 145, 255, 0.5);
+    border-bottom: 1px solid rgba(79, 145, 255, 0.3);
+    border-right: 1px solid rgba(79, 145, 255, 0.3);
+    transition: all 0.4s ease;
+}
+
+.arg.pro-earth:hover {
+    background: rgba(43, 92, 156, 0.4);
+    box-shadow: 0 0 12px rgba(79, 145, 255, 0.45);
+    border-color: #7fb0ee;
+    border-left-color: #7fb0ee;
+}
+
+/* 3. REGENT'S DECREE MARBLE (Lavender) */
+.decree {
+    background: linear-gradient(rgba(10, 10, 15, 0.3), rgba(10, 10, 15, 0.3)), 
+    url('images/stockcake-golden-marble-swirls-5335525.jpg') center / cover no-repeat;
+    border-radius: 12px;
+    padding: 24px; /* This creates the marble frame border */
+    padding-bottom: 45px;
+    border: 2px solid rgba(200, 150, 255, 0.6);
+    box-shadow: 0 0 20px rgba(160, 100, 220, 0.25);
+    transition: all 0.4s ease;
+    margin-top: 45px;
+}
+
+.decree:hover {
+    box-shadow: 0 0 35px rgba(160, 100, 220, 0.6);
+    border-color: #d9b8ff;
+    transform: translateY(-3px);
+}
+
+.decree .section-title {
+    color: #d9b8ff;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.9), 0 0 10px rgba(217, 184, 255, 0.6);
+    margin-bottom: 18px;
+    padding-left: 10px;
+}
+/* === The Dark Plaque (The Text Box) === */
+.decree .quote {
+    background: rgba(10, 5, 15, 0.9); /* Very dark to contrast with the pearl frame */
+    border-left: 4px solid #d9b8ff;
+    color: #f0e6ff;
+    font-size: 1.12rem;
+    line-height: 1.9;
+    /* Expanded padding, especially at the bottom */
+    padding: 25px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 30px rgba(217, 184, 255, 0.15);
+    transition: all 0.4s ease;
+    margin-bottom: 0;
+}
+
+/* Keep other interactive hovers */
+.conflict .quote:hover {
+    background: rgba(20, 10, 30, 0.95);
+    border-left-color: #ffd700;
+    box-shadow: inset 0 0 40px rgba(217, 184, 255, 0.25);
+    text-shadow: 0 0 7px rgba(255, 215, 0, 0.3);
+}
+
+.arg.pro-mars:hover { background: rgba(156, 59, 43, 0.2); box-shadow: 0 0 12px rgba(255, 77, 77, 0.35); border-left-color: #ff4d4d; }
+.arg.pro-earth:hover { background: rgba(43, 92, 156, 0.22); box-shadow: 0 0 12px rgba(79, 145, 255, 0.35); border-left-color: #7fb0ee; }
+
+.legal-section.background { padding: 20px; border-radius: 8px; background: linear-gradient(135deg, rgba(43, 92, 156, 0.09), rgba(20, 20, 25, 0.2)); }
+.adaptability-clause { position: relative; padding: 24px; margin: 25px 0; border: 1px solid rgba(224, 198, 142, 0.55); border-left: 4px solid #c94b3b; border-radius: 10px; background: linear-gradient(135deg, rgba(156, 59, 43, 0.20), rgba(20, 20, 25, 0.88), rgba(43, 92, 156, 0.16)); box-shadow: 0 0 12px rgba(224, 198, 142, 0.12), inset 0 0 18px rgba(224, 198, 142, 0.06); transition: all 0.4s ease; }
+.adaptability-clause:hover { border-color: #ffd700; border-left-color: #ff4d4d; box-shadow: 0 0 15px rgba(255, 215, 0, 0.30); transform: translateY(-3px); }
+.adaptability-clause h2, .adaptability-clause h3 { color: #ffd700; text-shadow: 0 0 8px rgba(255, 215, 0, 0.30); }
+.adaptability-clause .quote { border-left: 3px solid #ffd700; padding-left: 18px; }
+
+.legal-section-role { transition: none; }
+
+.exhibit-list { list-style: none; }
+.exhibit-list li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed rgba(224, 198, 142, 0.15); }
+.exhibit-list li:last-child { border-bottom: none; }
+.exhibit-tag { flex: 0 0 auto; font-family: 'Orbitron', sans-serif; font-size: 0.72rem; letter-spacing: 1px; color: var(--gold); min-width: 76px; }
+.exhibit-status { margin-left: auto; font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 1px; color: #ff8a73; white-space: nowrap; }
+
+.related { margin-top: 34px; }
+.related h2 { text-align: center; color: var(--gold); font-family: 'Orbitron', sans-serif; font-size: 0.9rem; letter-spacing: 3px; margin-bottom: 14px; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.related-grid a 
+{ 
+    display: block; 
+    padding: 16px 14px; 
+    text-align: center; 
+    text-decoration: none; 
+    font-style: italic; 
+    color: var(--sand);
+    
+    /* Added marble texture */
+    background: linear-gradient(rgba(20, 20, 25, 0.75), rgba(20, 20, 25, 0.75)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center / cover no-repeat;
+    border-top: 3px solid #ff4d4d; 
+    border-radius: 8px; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s ease, background 0.3s ease; 
+}
+
+.related-grid a:hover { 
+    transform: translateY(-5px); 
+    box-shadow: 0 8px 20px rgba(255, 77, 77, 0.3);
+    background: linear-gradient(rgba(20, 20, 25, 0.6), rgba(20, 20, 25, 0.6)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center  / cover no-repeat;
+}
+
+.card-footer { text-align: center; padding: 18px; font-size: 0.85rem; color: #a99f95; border-top: 1px solid rgba(224, 198, 142, 0.2); font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+
+/* =========================================
+   FOOTER MARBLE
+   ========================================= */
+footer.site-footer {
+    text-align: center;
+    padding: 0.8rem 0;
+    
+    background: linear-gradient(rgba(10, 10, 15, 0.50), rgba(10, 10, 15, 0.50)),
+                url('images/stockcake-marble-texture-elegance-194053.jpg') center / cover no-repeat !important;
+    
+    color: var(--gold);
+    border-top: 2px solid var(--gold) !important;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+@media (max-width: 700px) {
+    .case-wrap { margin-top: 90px; }
+    .card-body { padding: 20px; }
+    .card-header h1 { font-size: 1.4rem; }
+    .arg-grid { grid-template-columns: 1fr; }
+    .exhibit-list li { flex-wrap: wrap; }
+    .exhibit-status { margin-left: 0; }
+}
+
+</style>
+</head>
+
+<body>
+
+<video class="video-background" autoplay muted loop id="bgVideo">
+<source src="videos/the-golden-scales.mp4" type="video/mp4">
+Your browser does not support the video tag.
+</video>
+
+<!-- CONTENT TOGGLE -->
+<div class="content-toggle">
+<button class="toggle-btn" id="toggleContent">🌌 Hide</button>
+</div>
+
+<!-- AUDIO CONTROLS -->
+<div class="audio-controls">
+<button class="audio-btn" id="muteBtn">🔇 Unmute</button>
+</div>
+
+<!-- MOBILE HAMBURGER (menu.js fills .menu-content) -->
+<div class="mobile-nav">
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Open menu">
+        <span></span><span></span><span></span>
+    </button>
+    <nav class="mobile-menu" id="mobileMenu">
+        <div class="menu-header">
+            <h3>THE MARS ABYSS</h3>
+            <button class="close-menu" id="closeMenu" aria-label="Close menu">✕</button>
+        </div>
+        <div class="menu-content">
+
+    <div class="menu-section">
+        <a href="index.html" class="main-title">HOME</a>
+    </div>
+
+    <div class="menu-section">
+        <a href="martian-edicts.html" class="main-title">THE MARTIAN EDICTS</a>
+    </div>
+
+    <div class="menu-section">
+        <a href="contact.html" class="main-title">CONTACT</a>
+    </div>
+
+</div>
+        </div>
+        <div class="menu-footer"><span class="pulse"></span> MARTIAN LEGAL CODE</div>
+    </nav>
+</div>
+
+<!-- DESKTOP MENU (menu.js replaces these fallback links) -->
+<nav class="top-menu">
+    <a href="index.html">Home</a>
+    <a href="martian-edicts.html" class="active">The Martian Edicts</a>
+    <a href="contact.html">Contact</a>
+</nav>
+
+<main class="case-wrap" id="mainContent">
+    <a class="back-link" href="martian-edicts.html">← RETURN TO THE MARTIAN EDICTS</a>
+
+    <article class="legal-card">
+        <header class="card-header">
+            <div class="archive-label">MARTIAN JURISPRUDENCE ARCHIVE</div>
+            <h1>The Child of Two Worlds</h1>
+            <p class="card-sub">Martian Legal Case · Edict I · Interplanetary Custody Law</p>
+            <div class="docket">
+                <span>CASE FILE MRS-1204-001</span>
+                <span>DECIDED: SOL 1204</span>
+                <span class="stamp">DECREE ISSUED</span>
+            </div>
+        </header>
+
+        <div class="card-body">
+
+            <section class="legal-section adaptability-clause">
+                <h2 class="section-title">BACKGROUND</h2>
+                <p>A child is born on Mars to Earth-born parents. The mother fled Earth in defiance of a custody agreement. The father, still on Earth, claims the child was taken without his consent and demands repatriation under interplanetary parental rights.</p>
+                <p>It is the first major interplanetary custody dispute, and it sparks fierce legal debate in both Martian and Terran jurisdictions.</p>
+            </section>
+
+            <section class="legal-section conflict">
+                <h2 class="section-title">KEY CONFLICT</h2>
+                <p>Martian Law recognizes everyone who sets foot on Mars as a provisionally bound citizen, with the right of survival superseding geopolitical allegiance. Martian-born individuals are considered <em>Martian-bound</em>:</p>
+                <p class="quote">"Once born under Mars' sky, your blood belongs to its soil. You may visit Earth, but Mars shapes your bones."</p>
+                <p>The Martian Provisional Constitution allows dual citizenship for minors, parental custodial reviews, and a child's right of return to Earth upon reaching the Age of Adaptability (twelve to fourteen Earth years), after passing a gravity-readaptation and psychological evaluation.</p>
+            </section>
+
+            <section class="legal-section-amendment">
+                <h2 class="section-title">THE ADAPTABILITY CLAUSE</h2>
+                <p>Proposed in this case as a Martian legal amendment:</p>
+                <p class="quote">"Any child born on Mars, of Earth-origin parentage, may petition for Earth citizenship at the onset of adolescence, but may not be forcibly returned unless proven to be in material danger or unlawfully relocated."</p>
+                <p><strong>The mother's status.</strong> If she brought the child to Mars in violation of Earth law or without dual consent, her actions may be considered "Interplanetary Abduction" only if Mars and Earth share an extradition pact, a question still hotly debated.</p>
+            </section>
+
+            <section class="legal-section arguments">
+                <h2 class="section-title">ETHICAL AND SCIENTIFIC ARGUMENTS</h2>
+                <div class="arg-grid">
+                    <div class="arg pro-mars">
+                        <h3>PRO-MARS</h3>
+                        <p>"The child has already begun physiological and psychological adaptation to Martian gravity, radiation levels, and cultural identity. Returning her to Earth could trigger catastrophic bodily rejection and trauma."</p>
+                    </div>
+                    <div class="arg pro-earth">
+                        <h3>PRO-EARTH</h3>
+                        <p>"The child was taken without consent from Earth. Earth is her natural birthplace, with better conditions for growth, development, and protection."</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="legal-section-role">
+                <h2 class="section-title">THE REGENT'S ROLE</h2>
+                <p>The Regent of Mars must make a landmark ruling, balancing Martian sovereignty, child welfare, and diplomatic relations with Earth. The case draws massive public attention, and the political factions divide:</p>
+                <p><strong>The Red Soil Coalition</strong> demands full Martian custody. <strong>The Earthborn Unity Party</strong> supports the father's claim and favors legal repatriation.</p>
+                <p>The Regent must uphold <strong>The Balance Doctrine</strong>, which values individual rights above political origins, and issues the following judgment:</p>
+            </section>
+
+            <section class="legal-section decree">
+                <h2 class="section-title">THE REGENT'S DECREE</h2>
+                <p class="quote">"This child is a child of two worlds, claimed by blood, born by fate. The Martian soil may have cradled her first breath, but the echo of Earth still calls her name. Until the day she may choose with wisdom and will, neither world may own her future. She shall remain under Martian protection, under supervised care, with both parents granted monitored access. At the Age of Adaptability, she alone shall decide which star she follows."</p>
+            </section>
+
+            <section class="legal-section exhibits">
+                <h2 class="section-title">CASE EXHIBITS</h2>
+                <ul class="exhibit-list">
+                    <li><span class="exhibit-tag">EXHIBIT A</span> The mother's flight record from Earth <span class="exhibit-status">ON RECORD</span></li>
+                    <li><span class="exhibit-tag">EXHIBIT B</span> The father's custody order from Earth <span class="exhibit-status">ON RECORD</span></li>
+                    <li><span class="exhibit-tag">EXHIBIT C</span> Gravity-readaptation report: on Mars, the child weighs about 38% of what she would on Earth <span class="exhibit-status">SEALED</span></li>
+                    <li><span class="exhibit-tag">EXHIBIT D</span> The Regent's decree, Edict I <span class="exhibit-status">ON RECORD</span></li>
+                </ul>
+            </section>
+        </div>
+
+        <footer class="card-footer">Martian Jurisprudence Archive | Case MRS-1204-001 | Sol 1204</footer>
+    </article>
+
+    <section class="related">
+        <h2>RELATED FILES</h2>
+        <div class="related-grid">
+            <a href="born-on-mars.html">"Born on Mars, Bound to Mars—But Free to Choose."</a>
+            <a href="gravity-ties.html">"Gravity Ties: The Custody Battle That Shook Two Worlds."</a>
+            <a href="the-martian-compact.html">"The Martian Compact: Beauty Will Be Forever Saved."</a>
+            <a href="martian-justice.html">"Martian Justice: Bloodline, Soil, or Will?"</a>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer" id="pageFooter">
+    <p>© 2025 The Mars Abyss. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+ // ===== VIDEO PROTECTION =====
+(function() {
+ document.querySelectorAll('video').forEach(video => {
+   video.setAttribute('controlslist', 'nodownload');
+   video.addEventListener('contextmenu', (e) => e.preventDefault());
+   video.addEventListener('dragstart', (e) => e.preventDefault());
+ });
+ 
+ document.addEventListener('keydown', (e) => {
+   const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+   if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+     e.preventDefault();
+   }
+ });
+})();    
+
+// Content toggle functionality
+const toggleBtn = document.getElementById('toggleContent');
+const mainContent = document.getElementById('mainContent');
+const pageFooter = document.getElementById('pageFooter');
+const mainMenu = document.querySelector('nav.top-menu');
+const bgVideo = document.getElementById('bgVideo');
+
+let contentVisible = true;
+
+toggleBtn.addEventListener('click', function() {
+contentVisible = !contentVisible;
+
+mainContent.classList.toggle('hidden', !contentVisible);
+pageFooter.classList.toggle('hidden', !contentVisible);
+
+if (mainMenu) {
+
+mainMenu.classList.toggle('hidden', !contentVisible);
+}
+
+if (contentVisible) {
+toggleBtn.textContent = '🌌 Hide';
+
+if (bgVideo) {
+    bgVideo.play().catch(() => {});
+   }
+} else {
+toggleBtn.textContent = '📄 Show';
+
+if (bgVideo) {
+    bgVideo.play().catch(() => {});
+   }
+}
+});
+
+// ===== VIDEO AUDIO CONTROL =====
+const muteBtn = document.getElementById('muteBtn');
+
+// Start with audio muted
+bgVideo.muted = true;
+muteBtn.textContent = "🔈 Unmute";
+
+muteBtn.addEventListener('click', function() {
+
+    bgVideo.muted = !bgVideo.muted;
+
+    muteBtn.textContent = bgVideo.muted
+        ? "🔈 Unmute"
+        : "🔊 Mute";
+
+    // Ensure video playback continues
+    if (bgVideo.paused && contentVisible) {
+        bgVideo.play().catch(error =>
+            console.log("Video playback:", error)
+        );
+    }
+});
+
+// ===== Hamburger open / close =====
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const closeMenu = document.getElementById('closeMenu');
+const mobileMenu = document.getElementById('mobileMenu');
+
+hamburgerBtn.addEventListener('click', () => {
+    mobileMenu.classList.add('active');
+    document.body.style.overflow = 'hidden';
+});
+closeMenu.addEventListener('click', () => {
+    mobileMenu.classList.remove('active');
+    document.body.style.overflow = '';
+});
+document.addEventListener('click', (e) => {
+    if (mobileMenu.classList.contains('active') &&
+        !mobileMenu.contains(e.target) &&
+        !hamburgerBtn.contains(e.target)) {
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
+window.addEventListener('resize', () => {
+    if (window.innerWidth > 992) {
+        mobileMenu.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
+</script>
+</body>
+</html>

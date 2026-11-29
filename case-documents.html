@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Documents | The Mars Abyss</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { background: #080706; scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Cinzel', Georgia, serif; color: #2c1810; overflow-x: hidden; }
+
+/* BACKGROUND VIDEO */
+.bg-video {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    object-fit: cover; z-index: -2;
+}
+.bg-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 100%);
+    z-index: -1; pointer-events: none;
+}
+
+/* CONTROLS */
+.controls {
+    position: fixed; top: 20px; right: 20px; z-index: 1000;
+    display: flex; gap: 10px;
+}
+.control-btn {
+    background: rgba(15, 10, 10, 0.85); color: #e0c68e; border: 1px solid #c5a45e;
+    padding: 8px 15px; border-radius: 20px; font-family: 'Orbitron', sans-serif;
+    font-size: 12px; cursor: pointer; backdrop-filter: blur(5px); transition: all 0.3s ease;
+}
+.control-btn:hover { background: #c5a45e; color: #000; }
+
+/* MARBLE DOCUMENT */
+.document-wrapper {
+    max-width: 900px; margin: 80px auto; position: relative; z-index: 10;
+    transition: opacity 0.5s ease;
+}
+.document-wrapper.hidden { opacity: 0; pointer-events: none; }
+
+.parchment {
+    /* Tinted green/purple for the colorful theme */
+    background-image: url('images/stockcake-lavender-marble-veins-1868348.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    
+    background-blend-mode: multiply;
+    
+    padding: 80px 100px;
+    border: 4px solid #4a6b5d;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(74, 107, 93, 0.1);
+    position: relative;
+}
+
+.back-btn {
+    position: absolute; top: 40px; left: 40px; color: #2c4a3d;
+    text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 12px;
+    padding: 6px 12px; border: 1px solid #2c4a3d; border-radius: 15px;
+    transition: all 0.3s ease;
+}
+.back-btn:hover { background: #2c4a3d; color: #fff; }
+
+/* TYPOGRAPHY */
+.tag { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: #4a6b5d; margin-bottom: 10px; }
+h1 { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 32px; color: #1a2e24; margin: 0 0 10px; letter-spacing: 1px; }
+.subtitle { text-align: center; font-size: 14px; color: #2c4a3d; letter-spacing: 2px; margin-bottom: 40px; font-weight: bold; }
+.rule { height: 2px; background: linear-gradient(90deg, transparent, #4a6b5d, transparent); margin: 30px 0; }
+h2 { text-align: center; font-size: 22px; color: #2c4a3d; margin: 40px 0 20px; border-bottom: 1px solid rgba(74, 107, 93, 0.3); padding-bottom: 10px; }
+h3 { font-size: 16px; color: #1a2e24; margin: 20px 0 10px; }
+p { font-size: 16px; line-height: 1.8; text-align: justify; margin: 12px 0; }
+.intro { font-size: 18px; text-align: center; line-height: 1.9; font-weight: 600; }
+
+p, h2, h3, .intro, .quote, li {
+    /* A sharp, dark shadow that acts like an outline */
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8),
+    -1px -1px 3px rgba(255, 255, 255, 0.8),
+    0px 0px 5px rgba(255, 255, 255, 1);
+}
+
+.article {
+    margin: 25px 0; padding: 20px;
+    border: 1px solid rgba(74, 107, 93, 0.4);
+    border-left: 4px solid #4a6b5d;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 5px; transition: all 0.3s ease;
+}
+.article:hover { background: rgba(255, 255, 255, 0.9); box-shadow: 0 5px 15px rgba(74, 107, 93, 0.2); }
+.article h3 { margin-top: 0; }
+.article-number { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2px; color: #4a6b5d; margin-bottom: 5px; }
+
+.quote { font-style: italic; text-align: center; padding: 20px; margin: 30px 0; background: rgba(74, 107, 93, 0.1); border-left: 3px solid #4a6b5d; border-right: 3px solid #4a6b5d; color: #1a2e24; }
+
+footer { text-align: center; margin-top: 50px; font-family: 'Orbitron', sans-serif; font-size: 11px; color: #4a6b5d; letter-spacing: 1px; }
+
+@media (max-width: 768px) {
+    .document-wrapper { margin: 60px 15px; }
+    .parchment { padding: 60px 25px; }
+    .back-btn { top: 20px; left: 20px; }
+    h1 { font-size: 24px; margin-top: 20px; }
+    h2 { font-size: 18px; }
+    p { font-size: 14px; }
+    .intro { font-size: 15px; }
+    .controls { top: 10px; right: 10px; gap: 5px; }
+    .control-btn { font-size: 10px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<video class="bg-video" id="bgVideo" autoplay muted loop playsinline>
+    <source src="videos/green-and-purple-paris-mars-scene.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+
+<div class="controls">
+    <button class="control-btn" id="toggleContent">🌌 Hide</button>
+    <button class="control-btn" id="muteBtn">🔇 Unmute</button>
+</div>
+
+<div class="document-wrapper" id="documentContent">
+    <div class="parchment">
+        <a href="martian-edicts.html" class="back-btn">← BACK TO EDICTS</a>
+
+        <div class="tag">THE MARTIAN JUDICIAL ARCHIVE</div>
+        <h1>CASE DOCUMENTS</h1>
+        <p class="subtitle">THE RECORD OF FIRST DISPUTES</p>
+        <div class="rule"></div>
+
+        <p class="intro">This archive preserves the official records, evidence, and decrees from the landmark legal cases that defined the Martian frontier.</p>
+
+        <h2>CASE FILE: MRS-1204-001</h2>
+        <div class="article">
+            <p class="article-number">THE CHILD OF TWO WORLDS</p>
+            <h3>BACKGROUND</h3>
+            <p>A child is born on Mars to Earth-born parents. The mother fled Earth in defiance of a custody agreement. The father, still on Earth, claims the child was taken without his consent and demands repatriation under interplanetary parental rights.</p>
+            <p>It is the first interplanetary custody dispute, and it sparks fierce legal debate in both Martian and Terran jurisdictions.</p>
+
+            <h3>KEY CONFLICT</h3>
+            <p>Martian Law recognizes everyone who sets foot on Mars as a provisionally bound citizen, with the right of survival superseding geopolitical allegiance.</p>
+            <p class="quote">"Once born under Mars' sky, your blood belongs to its soil. You may visit Earth, but Mars shapes your bones."</p>
+            <p>The Martian Provisional Constitution allows dual citizenship for minors, parental custodial reviews, and a child's right of return to Earth upon reaching the Age of Adaptability (twelve to fourteen Earth years), after passing a gravity-readaptation and psychological evaluation.</p>
+
+            <h3>THE REGENT'S DECREE</h3>
+            <p class="quote">"This child is a child of two worlds, claimed by blood, born by fate. The Martian soil may have cradled her first breath, but the echo of Earth still calls her name. Until the day she may choose with wisdom and will, neither world may own her future. She shall remain under Martian protection, under supervised care, with both parents granted monitored access. At the Age of Adaptability, she alone shall decide which star she follows."</p>
+            <p style="text-align:right; font-style:italic; margin-top:20px;">— Issued by the Regent of Mars, Sol 1204.</p>
+        </div>
+
+        <div class="rule"></div>
+        <p class="intro">Additional case files are currently being declassified and prepared for the archive.</p>
+        
+        <footer>THE MARS ABYSS · MARTIAN JUDICIAL ARCHIVE</footer>
+    </div>
+</div>
+
+<script>
+    // VIDEO PROTECTION
+    (function() {
+        document.querySelectorAll('video').forEach(video => {
+            video.setAttribute('controlslist', 'nodownload');
+            video.addEventListener('contextmenu', (e) => e.preventDefault());
+            video.addEventListener('dragstart', (e) => e.preventDefault());
+        });
+        document.addEventListener('keydown', (e) => {
+            const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+            if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+                e.preventDefault();
+            }
+        });
+    })();
+
+    // CONTENT TOGGLE
+    const toggleBtn = document.getElementById('toggleContent');
+    const documentContent = document.getElementById('documentContent');
+    let isVisible = true;
+
+    toggleBtn.addEventListener('click', () => {
+        isVisible = !isVisible;
+        documentContent.classList.toggle('hidden', !isVisible);
+        toggleBtn.textContent = isVisible ? '🌌 Hide' : '📄 Show';
+    });
+
+    // AUDIO TOGGLE
+    const muteBtn = document.getElementById('muteBtn');
+    const bgVideo = document.getElementById('bgVideo');
+    let isMuted = true;
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        bgVideo.muted = isMuted;
+        muteBtn.textContent = isMuted ? '🔇 Unmute' : '🔊 Mute';
+        if (!isMuted && bgVideo.paused) bgVideo.play();
+    });
+</script>
+</body>
+</html>

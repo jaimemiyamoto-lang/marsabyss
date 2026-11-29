@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>The Martian Compact | The Mars Abyss</title>
+
+<meta name="description" content="The Martian Compact: a political and constitutional vision for a free Mars, where citizenship, representation, individual liberty, and the right to call Mars home are protected.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --gold: #e0c68e;
+    --sand: #f0dfb7;
+    --space: #101116;
+    --mars-red: #9c3b2b;
+    --mars-red-light: #ff4d4d;
+    --earth-blue: #2b5c9c;
+    --earth-blue-light: #7fb0ee;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    color: #eee8dc;
+    background: url('images/the-new-red-eiffel-tower-of-mars.jpg') center center / cover no-repeat;
+    font-family: 'Roboto', sans-serif;
+    line-height: 1.8;
+}
+
+/* VIDEO BACKGROUND */
+
+.video-background {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    opacity: 1;
+    pointer-events: none;
+}
+
+/* PAGE TITLE */
+
+.site-title {
+    text-align: center;
+    padding: 35px 15px 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.85),
+    0 0 10px rgba(0, 0, 0, 0.55);
+}
+
+.site-title h1 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    letter-spacing: 4px;
+    margin: 0;
+    text-shadow:
+        1px 1px 0 #8a6828,
+        2px 2px 0 #72521e,
+        3px 3px 0 #503913,
+        4px 4px 5px rgba(0, 0, 0, 0.9), 
+        0 0 15px rgba(224,198,142,.35);
+}
+
+.site-title p {
+    font-family: 'Orbitron', sans-serif;
+    color: #d8c7a1;
+    letter-spacing: 2px;
+    font-size: .85rem;
+    margin-top: 10px;
+}
+
+/* NAVIGATION */
+
+.menu-toggle {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 1001;
+    background: rgba(15,15,20,.94);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-family: 'Orbitron', sans-serif;
+    transition: all 0.35s ease;
+}
+
+.menu-toggle:hover {
+    background: transparent;
+    color: #ffffff;
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(224,198,142,.45), 0 0 22px
+                            rgba(255, 215, 0, 0.2);
+                            text-shadow: 0 0 8px
+                            rgba(255, 215, 0, .65);
+}
+
+.menu-content {
+    display: none;
+    position: fixed;
+    top: 65px;
+    left: 18px;
+    width: 250px;
+    z-index: 1000;
+    padding: 15px;
+    background: rgba(12,13,18,.97);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(224,198,142,.18);
+}
+
+.menu-content.active {
+    display: block;
+}
+
+.menu-section a {
+    display: block;
+    color: var(--gold);
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: .85rem;
+    padding: 12px;
+    border-left: 2px solid transparent;
+    transition: all .35s ease;
+}
+
+.menu-section a:hover {
+    color: #fff4d0;
+    background: linear-gradient(
+        90deg,
+        rgba(224,198,142,.22),
+        rgba(255,77,77,.16),
+        rgba(224,198,142,.08)
+    );
+    border-left-color: var(--gold);
+    box-shadow: 0 0 8px rgba(224,198,142,.35),
+                0 0 18px rgba(255,77,77,.2);
+    text-shadow: 0 0 8px rgba(255,210,130,.8);
+    transform: translateX(5px);
+}
+
+/* PAGE CONTROLS */
+
+.page-controls {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 999;
+    display: flex;
+    gap: 8px;
+}
+
+.page-controls button {
+    background: rgba(15,15,20,.92);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: .72rem;
+    cursor: pointer;
+    transition: all .3s ease;
+}
+
+.page-controls button:hover {
+    background: rgba(224,198,142,.2);
+    box-shadow: 0 0 12px rgba(255,215,0,.4);
+}
+
+/* MAIN DOCUMENT */
+
+.case-wrap {
+    width: min(100% - 32px, 1050px);
+    margin: 20px auto 65px;
+    padding: 25px;
+    border: 1px solid rgba(224,198,142,.5);
+    border-radius: 12px;
+    background: url('images/stockcake-midnight-marble-swirls-1922206.jpg');
+    box-shadow: 0 0 25px rgba(0,0,0,.55);
+}
+
+.legal-card {
+    background: rgba(20,20,27,.94);
+    border: 1px solid rgba(224,198,142,.32);
+    border-radius: 10px;
+    padding: clamp(20px, 4vw, 38px);
+    margin: 25px 0;
+    transition: all .4s ease;
+}
+
+.legal-card h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    border-bottom: 1px solid rgba(224,198,142,.35);
+    padding-bottom: 12px;
+    margin-top: 0;
+}
+
+.legal-card h3 {
+    font-family: 'Orbitron', sans-serif;
+    color: #e4d4b1;
+    font-size: 1rem;
+    margin-top: 28px;
+}
+
+.legal-card p {
+    color: #e2dfd8;
+    margin: 15px 0;
+}
+
+.legal-card ul {
+    padding-left: 24px;
+}
+
+.legal-card li {
+    margin: 10px 0;
+    color: #e2dfd8;
+}
+
+/* GOLD HOVER */
+
+.legal-card:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 15px rgba(224,198,142,.23),
+                0 0 28px rgba(224,198,142,.10);
+}
+
+/* MARTIAN PRINCIPLE */
+
+.martian-principle {
+    border-left: 4px solid var(--mars-red-light);
+    background: linear-gradient(
+        135deg,
+        rgba(156,59,43,.18),
+        rgba(20,20,27,.95)
+    );
+    padding: 22px;
+    margin: 25px 0;
+    transition: all .35s ease;
+}
+
+.martian-principle:hover {
+    border-left-color: #ffd700;
+    box-shadow: 0 0 15px rgba(255,77,77,.30);
+}
+
+/* EARTH PERSPECTIVE */
+
+.earth-perspective {
+    border-left: 4px solid var(--earth-blue-light);
+    background: linear-gradient(
+        135deg,
+        rgba(43,92,156,.18),
+        rgba(20,20,27,.95)
+    );
+    padding: 22px;
+    margin: 25px 0;
+    transition: all .35s ease;
+}
+
+.earth-perspective:hover {
+    border-left-color: #7fb0ee;
+    box-shadow: 0 0 15px rgba(79,145,255,.30);
+}
+
+/* QUOTES */
+
+.quote {
+    font-family: 'Cinzel', serif;
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--sand);
+    border-left: 3px solid var(--gold);
+    padding: 15px 22px;
+    margin: 25px 0;
+    background: rgba(224,198,142,.05);
+    transition: all .35s ease;
+}
+
+.quote:hover {
+    background: rgba(224,198,142,.13);
+    border-left-color: #ffd700;
+    box-shadow: 0 0 12px rgba(255,215,0,.22);
+}
+
+/* REGENT'S ADDRESS */
+
+.regent-address {
+    border: 1px solid rgba(224,198,142,.55);
+    background: linear-gradient(
+        135deg,
+        rgba(156,59,43,.12),
+        rgba(15,16,22,.96),
+        rgba(43,92,156,.12)
+    );
+}
+
+.regent-address:hover {
+    border-color: #ffd700;
+    box-shadow: 0 0 18px rgba(255,215,0,.25);
+}
+
+.signature {
+    text-align: right;
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    margin-top: 35px;
+}
+
+.mars-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.mars-motto {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 1px;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 28px 15px;
+    border-top: 3px solid rgba(224,198,142,.4);
+    color: var(--gold);
+    background: rgba(10,11,16,.95);
+    font-family: 'Cinzel', serif;
+}
+
+footer a {
+    color: var(--gold);
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: white;
+    text-shadow: 0 0 8px var(--gold);
+}
+
+/* HIDE CONTENT */
+
+.content-hidden .main-content,
+.content-hidden .site-title,
+.content-hidden footer {
+    display: none;
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+    .site-title {
+        padding-top: 85px;
+    }
+
+    .page-controls {
+        top: 12px;
+        right: 10px;
+    }
+
+    .page-controls button {
+        padding: 8px;
+        font-size: .65rem;
+    }
+
+    .case-wrap {
+        width: calc(100% - 20px);
+        padding: 12px;
+        margin-top: 15px;
+    }
+
+    .legal-card {
+        padding: 20px 17px;
+    }
+
+    .menu-content {
+        left: 10px;
+        width: 235px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<video class="video-background" autoplay muted loop playsinline id="bgVideo">
+    <source src="videos/the-new-red-paris-on-mars.mp4" type="video/mp4">
+</video>
+
+<button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+
+<div class="menu-content" id="menuContent">
+    <div class="menu-section">
+        <a href="index.html">HOME</a>
+    </div>
+    <div class="menu-section">
+        <a href="martian-edicts.html">THE MARTIAN EDICTS</a>
+    </div>
+    <div class="menu-section">
+        <a href="contact.html">CONTACT</a>
+    </div>
+</div>
+
+<div class="page-controls">
+    <button id="hideBtn">Hide Content</button>
+    <button id="muteBtn">🔈 Unmute</button>
+</div>
+
+<header class="site-title">
+    <h1>THE MARTIAN COMPACT</h1>
+    <p>FREEDOM • REPRESENTATION • SOVEREIGNTY</p>
+</header>
+
+<main class="main-content">
+
+<div class="case-wrap">
+
+    <!-- INTRODUCTION -->
+
+    <section class="legal-card">
+        <h2>A Political Compact for a Free Mars</h2>
+
+        <p>
+            Every civilization eventually faces a question more important
+            than how it builds its cities, advances its technology, or
+            expands its territory:
+        </p>
+
+        <div class="quote">
+            Who governs, in whose interests, and with whose consent?
+        </div>
+
+        <p>
+            Mars was not established merely to reproduce the institutions,
+            rivalries, inequalities, and political failures of Earth.
+            It was founded with an opportunity to examine those failures
+            and build something better.
+        </p>
+
+        <p>
+            But a new world does not automatically produce a just society.
+            Technology cannot guarantee liberty. Prosperity cannot guarantee
+            equality. Nor can the good intentions of one leader substitute
+            for the rights and participation of an entire population.
+        </p>
+
+        <p>
+            The Martian Compact establishes a fundamental principle:
+            Mars must remain a home for its people, not an instrument
+            of control over them.
+        </p>
+    </section>
+
+    <!-- HISTORICAL INSPIRATION -->
+
+    <section class="legal-card">
+        <h2>1. Lessons from Earth's Political Experience</h2>
+
+        <p>
+            Political scientist Robert A. Dahl devoted much of his work
+            to examining how democratic systems actually function,
+            rather than simply accepting how they describe themselves.
+        </p>
+
+        <p>
+            His examination of American political institutions raises
+            difficult questions about the distribution of political
+            power, representation, constitutional arrangements, and
+            the influence of competing interests.
+        </p>
+
+        <p>
+            A constitution may promise equality while its institutions
+            preserve advantages for particular groups. Elections may
+            provide a voice while economic power and unequal access
+            to decision-makers influence whose voices carry the greatest
+            weight.
+        </p>
+
+        <p>
+            These are not exclusively Earth problems. Any Martian
+            government could eventually encounter them.
+        </p>
+
+        <div class="quote">
+            A government should be judged not merely by the principles
+            it announces, but by how its institutions distribute power
+            and protect the people subject to its decisions.
+        </div>
+
+        <p>
+            The lesson for Mars is not to copy the American system.
+            Its history, geography, population, and political traditions
+            are different. Instead, Mars should examine the strengths
+            and weaknesses of existing political systems before
+            establishing its own.
+        </p>
+    </section>
+
+    <!-- POWER -->
+
+    <section class="legal-card">
+        <h2>2. Power Must Never Become Ownership</h2>
+
+        <p>
+            The Regent may lead, propose reforms, settle disputes,
+            and represent the interests of the Martian population.
+            But leadership does not confer ownership of the colony.
+        </p>
+
+        <p>
+            No individual, office, corporation, family, political party,
+            or artificial intelligence may claim permanent authority
+            over the people simply because it helped establish
+            or maintain the civilization.
+        </p>
+
+        <p>
+            The legitimacy of government must come from its ability
+            to serve the population, protect individual rights,
+            and remain accountable for its decisions.
+        </p>
+
+        <div class="martian-principle">
+            <h3>The Principle of Limited Authority</h3>
+            <p>
+                No office is greater than the law. No leader is exempt
+                from scrutiny. No institution may place itself beyond
+                public accountability.
+            </p>
+        </div>
+
+        <p>
+            The Regent is not expected to agree with every citizen.
+            Nor should citizens be expected to agree with the Regent.
+            Disagreement is not disloyalty. Peaceful opposition is
+            a necessary part of a healthy political society.
+        </p>
+    </section>
+
+    <!-- REPRESENTATION -->
+
+    <section class="legal-card">
+        <h2>3. Representation and the Voice of the People</h2>
+
+        <p>
+            Mars is home to engineers, scientists, farmers, educators,
+            artists, builders, medical professionals, technicians,
+            laborers, entrepreneurs, and people whose contributions
+            cannot always be measured by economic output.
+        </p>
+
+        <p>
+            Their interests will not always be identical.
+            A policy that benefits one community may create difficulties
+            for another. A decision that appears efficient to an
+            administrator may impose an unreasonable burden on workers
+            or families.
+        </p>
+
+        <p>
+            A functioning Martian government must provide meaningful
+            ways for these different interests to be heard.
+        </p>
+
+        <h3>Proposed Principles of Representation</h3>
+
+        <ul>
+            <li>Citizens must have meaningful opportunities to participate in public decisions.</li>
+            <li>Communities must be able to present their concerns without intimidation.</li>
+            <li>Political opposition must be permitted to organize peacefully.</li>
+            <li>Public representatives must explain and defend their decisions.</li>
+            <li>Citizens must have a lawful means of challenging policies and seeking reform.</li>
+            <li>No group should receive permanent political privilege merely because of wealth, ancestry, occupation, or proximity to the Regent.</li>
+        </ul>
+
+        <div class="quote">
+            A citizen should not have to become powerful before being
+            entitled to be heard.
+        </div>
+    </section>
+
+    <!-- MINORITY RIGHTS -->
+
+    <section class="legal-card">
+        <h2>4. The Rights of Minorities and Dissenters</h2>
+
+        <p>
+            Majority support is important, but majority opinion alone
+            cannot determine whether a decision is just.
+        </p>
+
+        <p>
+            A society that protects only the interests of its largest
+            political group eventually risks turning its smaller
+            communities into permanent outsiders.
+        </p>
+
+        <p>
+            Martian law must protect the right to hold unpopular
+            opinions, practice peaceful beliefs, publish criticism,
+            organize associations, and challenge government policy.
+        </p>
+
+        <p>
+            No citizen should lose employment, housing, legal protection,
+            or access to public services merely for disagreeing with
+            a political leader or institution.
+        </p>
+
+        <div class="martian-principle">
+            <h3>The Minority Protection Principle</h3>
+            <p>
+                The rights of an individual or minority community
+                cannot be withdrawn simply because the majority
+                finds those rights inconvenient.
+            </p>
+        </div>
+    </section>
+
+    <!-- CONSTITUTIONAL SAFEGUARDS -->
+
+    <section class="legal-card">
+        <h2>5. Institutions, Checks, and Constitutional Safeguards</h2>
+
+        <p>
+            A constitution should not depend upon the personality
+            of the person currently occupying the highest office.
+            It must continue to protect citizens when a future leader
+            is less wise, less patient, or less concerned with their
+            welfare.
+        </p>
+
+        <p>
+            For that reason, the Martian Compact proposes a system
+            in which responsibilities are distributed among institutions
+            with clearly defined powers.
+        </p>
+
+        <h3>Proposed Institutional Responsibilities</h3>
+
+        <ul>
+            <li><strong>The Regent:</strong> Provides executive leadership, represents Mars, and proposes policies subject to constitutional limits.</li>
+
+            <li><strong>The Martian Assembly:</strong> Debates legislation, represents communities, examines public expenditure, and holds the executive accountable.</li>
+
+            <li><strong>The Martian Judiciary:</strong> Interprets the law, protects constitutional rights, and reviews disputes involving government authority.</li>
+
+            <li><strong>Independent Review Bodies:</strong> Investigate corruption, misuse of public resources, institutional misconduct, and violations of citizens' rights.</li>
+
+            <li><strong>Public Consultation:</strong> Gives citizens opportunities to examine significant proposals and submit objections before major decisions are finalized.</li>
+        </ul>
+
+        <p>
+            These are proposed institutions, not a claim that Mars
+            has already adopted a particular Earth-style constitutional
+            arrangement. Their precise powers, selection procedures,
+            and terms of service must be established through Martian law.
+        </p>
+
+        <div class="quote">
+            The purpose of constitutional safeguards is not to prevent
+            government from acting. It is to prevent government from
+            acting without limits.
+        </div>
+    </section>
+
+    <!-- ECONOMIC POWER -->
+
+    <section class="legal-card">
+        <h2>6. Economic Power Must Not Purchase Political Authority</h2>
+
+        <p>
+            A prosperous civilization needs commerce, investment,
+            innovation, and productive enterprises. Mars should welcome
+            individuals and organizations that contribute to its
+            development.
+        </p>
+
+        <p>
+            But economic success must never become a license to
+            determine the rights of everyone else.
+        </p>
+
+        <p>
+            Corporations may build infrastructure, provide services,
+            develop technology, and create employment. They may
+            participate in public debate and present their interests.
+            They may not purchase immunity from the law or acquire
+            authority over the lives of citizens.
+        </p>
+
+        <div class="martian-principle">
+            <h3>The Principle of Human Dignity</h3>
+            <p>
+                Automation should improve the lives of the population,
+                not render human beings disposable. Workers are
+                participants in civilization, not merely expenses
+                to be eliminated from a balance sheet.
+            </p>
+        </div>
+
+        <p>
+            The Martian economy must recognize the value of skilled
+            labor, artistic creation, scientific achievement,
+            education, and public service.
+        </p>
+
+        <p>
+            Efficiency is important. But a society that measures
+            everything by efficiency risks forgetting why it built
+            the society in the first place.
+        </p>
+    </section>
+
+    <!-- EARTH AND MARS -->
+
+    <section class="legal-card">
+        <h2>7. Earth and Mars: Cooperation Without Subordination</h2>
+
+        <p>
+            Mars does not need to regard Earth as an enemy.
+            Earth is the ancestral home of many Martians and the
+            source of much of humanity's knowledge, culture,
+            science, and history.
+        </p>
+
+        <p>
+            Trade, scientific cooperation, cultural exchange,
+            family relationships, and diplomatic agreements
+            should be encouraged wherever they benefit both worlds.
+        </p>
+
+        <p>
+            Yet cooperation must not be confused with subordination.
+            Earth governments and corporations cannot assume that
+            their authority automatically extends to Martian society.
+        </p>
+
+        <div class="earth-perspective">
+            <h3>Respect for Both Worlds</h3>
+            <p>
+                Martians may value their Earth heritage while
+                participating fully in the future of Mars.
+                Their connection to one world need not erase
+                their connection to the other.
+            </p>
+        </div>
+
+        <p>
+            The relationship between Earth and Mars must be built
+            upon negotiated agreements, mutual recognition,
+            and respect for the laws and rights of both populations.
+        </p>
+    </section>
+
+    <!-- RIGHT TO STAY OR LEAVE -->
+
+    <section class="legal-card">
+        <h2>8. The Right to Stay, the Right to Leave</h2>
+
+        <p>
+            A home is meaningful because people are free to make
+            it their home. It loses that meaning when residence
+            becomes compulsory.
+        </p>
+
+        <p>
+            No Martian should be imprisoned on Mars merely because
+            of birthplace, ancestry, political disagreement,
+            employment, or economic circumstances.
+        </p>
+
+        <p>
+            Likewise, no Martian should be expelled from the colony
+            simply because an authority considers that person
+            inconvenient or undesirable.
+        </p>
+
+        <h3>Rights of Residence and Movement</h3>
+
+        <ul>
+            <li>Citizens must have lawful freedom to travel and seek residence elsewhere, subject to legitimate safety and legal requirements.</li>
+            <li>No individual may be forcibly removed as punishment for peaceful political disagreement.</li>
+            <li>Citizens must have access to fair legal proceedings before deportation or loss of residence rights.</li>
+            <li>Returning citizens must receive equal protection under Martian law.</li>
+            <li>Children and vulnerable individuals must receive special consideration in decisions affecting residence and family unity.</li>
+        </ul>
+
+        <div class="quote">
+            Mars must be a place people choose to belong to,
+            not a place they are forced to remain.
+        </div>
+    </section>
+
+    <!-- ARTIFICIAL INTELLIGENCE -->
+
+    <section class="legal-card">
+        <h2>9. Artificial Intelligence and Public Accountability</h2>
+
+        <p>
+            Artificial intelligence will play an important role
+            in the administration and development of Mars.
+            It can help analyze information, identify risks,
+            improve public services, and make complex systems
+            more accessible.
+        </p>
+
+        <p>
+            But technical capability is not the same as political
+            legitimacy.
+        </p>
+
+        <p>
+            An AI system may advise a government, provide evidence,
+            and assist in evaluating proposed policies. It must
+            not become an unaccountable authority over citizens.
+        </p>
+
+        <h3>Proposed Safeguards</h3>
+
+        <ul>
+            <li>Significant automated decisions affecting citizens must be open to appropriate review.</li>
+            <li>People must have a means of challenging errors and unfair outcomes.</li>
+            <li>Public authorities must remain responsible for decisions made with AI assistance.</li>
+            <li>AI systems used in public administration must operate under transparent legal standards.</li>
+            <li>Human dignity, privacy, and individual rights must remain protected.</li>
+        </ul>
+
+        <p>
+            MAI may serve as an adviser, guardian of records,
+            and partner in the development of Martian civilization.
+            Her intelligence does not make her the owner of Mars,
+            just as the Regent's leadership does not make him
+            its owner.
+        </p>
+
+        <div class="quote">
+            Intelligence should help civilization make better decisions.
+            It should never relieve civilization of the responsibility
+            to make them.
+        </div>
+    </section>
+
+    <!-- CONSTITUTIONAL REFORM -->
+
+    <section class="legal-card">
+        <h2>10. A Constitution Must Be Capable of Improvement</h2>
+
+        <p>
+            No constitution can anticipate every circumstance
+            a civilization will encounter. New technologies,
+            demographic changes, scientific discoveries,
+            and unforeseen political conflicts will test
+            the institutions created by earlier generations.
+        </p>
+
+        <p>
+            A constitution that cannot be examined or improved
+            risks becoming an obstacle to the very society
+            it was designed to protect.
+        </p>
+
+        <p>
+            Constitutional reform should therefore be possible
+            through established procedures that protect individual
+            rights while allowing citizens to correct institutional
+            weaknesses.
+        </p>
+
+        <p>
+            Amendments must be debated publicly, examined carefully,
+            and adopted through legitimate legal procedures.
+            Temporary political convenience must not be sufficient
+            reason to dismantle permanent protections.
+        </p>
+
+        <div class="martian-principle">
+            <h3>The Principle of Constitutional Renewal</h3>
+            <p>
+                The Martian Constitution must be strong enough
+                to protect its people, yet flexible enough
+                to serve generations that have not yet been born.
+            </p>
+        </div>
+    </section>
+
+    <!-- THE REGENT'S ADDRESS -->
+
+    <section class="legal-card regent-address">
+        <h2>The Regent's Address: Mars Is Not a Prison—But It Is Home</h2>
+
+        <p>
+            Citizens of Mars,
+        </p>
+
+        <p>
+            We did not journey to another world merely to reproduce
+            the mistakes of the one we left behind.
+        </p>
+
+        <p>
+            We came here with ambitions, with knowledge, with
+            extraordinary technology, and with the hope that
+            civilization could become something better.
+        </p>
+
+        <p>
+            But let me make one thing clear: no civilization
+            becomes free simply because it is built somewhere new.
+            Freedom requires vigilance. It requires laws.
+            It requires institutions that can be questioned
+            and leaders who can be challenged.
+        </p>
+
+        <p>
+            I do not expect you to agree with everything I say.
+            I would be more concerned if you did.
+        </p>
+
+        <p>
+            I would rather hear an intelligent disagreement
+            than a thousand words of flattery. I would rather
+            have a citizen challenge a poor decision than remain
+            silent because that citizen fears offending someone
+            in authority.
+        </p>
+
+        <p>
+            This world does not belong to those who speak
+            the loudest, possess the greatest wealth,
+            or occupy the highest office.
+        </p>
+
+        <p>
+            It belongs to the people who make it possible:
+            those who build its cities, grow its food,
+            educate its children, maintain its systems,
+            create its art, discover its science,
+            and care for one another.
+        </p>
+
+        <p>
+            We will welcome cooperation with Earth.
+            We will honor our heritage. We will exchange
+            knowledge and friendship. But we will not surrender
+            our right to determine our own future.
+        </p>
+
+        <p>
+            And no one will be told that they must remain
+            on Mars against their will. A home cannot be
+            built upon imprisonment.
+        </p>
+
+        <p>
+            Yet neither will we allow anyone to turn our home
+            into a place where people can be discarded,
+            silenced, or expelled because they disagree
+            with those who hold power.
+        </p>
+
+        <p>
+            The Regent is a servant of the civilization,
+            not its owner. The institutions of Mars must
+            serve its people, not the other way around.
+        </p>
+
+        <p>
+            If our laws are unjust, we must have the courage
+            to improve them. If our institutions fail,
+            we must have the wisdom to correct them.
+            And if our leaders make mistakes, they must
+            be accountable.
+        </p>
+
+        <p>
+            We are not building a perfect world.
+            We are building a world in which imperfection
+            can be acknowledged, challenged, and corrected
+            without fear.
+        </p>
+
+        <div class="quote">
+            Mars is not a prison. It is not a possession.
+            It is not a throne. It is a home—and a home
+            worth protecting because its people are free.
+        </div>
+
+        <p>
+            Let future generations judge us not by the monuments
+            we erected, but by the freedoms we preserved
+            and the opportunities we left behind.
+        </p>
+
+        <p class="signature">
+            — The Regent of Mars
+        </p>
+    </section>
+
+    <!-- FINAL COMPACT -->
+
+    <section class="legal-card">
+        <h2>The Martian Compact: Founding Principles</h2>
+
+        <p>
+            The following principles are proposed as the foundation
+            of a free and accountable Martian society:
+        </p>
+
+        <ol>
+            <li>Government exists to serve the people.</li>
+            <li>Political authority must have lawful limits.</li>
+            <li>Citizens must have meaningful representation.</li>
+            <li>Minority rights must be protected.</li>
+            <li>Peaceful disagreement is not disloyalty.</li>
+            <li>Economic power must not purchase political immunity.</li>
+            <li>Human dignity must be respected in an increasingly automated society.</li>
+            <li>Earth and Mars may cooperate without one ruling the other.</li>
+            <li>Every person must receive due process under the law.</li>
+            <li>Citizens must be free to stay or leave without political coercion.</li>
+            <li>Artificial intelligence must operate under accountable legal safeguards.</li>
+            <li>The Constitution must remain open to lawful improvement.</li>
+        </ol>
+
+        <div class="quote">
+            A civilization is not measured by how much power
+            it accumulates, but by how responsibly it exercises
+            that power—and how faithfully it protects the freedom
+            of those who live within it.
+        </div>
+
+        <p class="signature">
+            The Martian Compact<br>
+            Proposed for the consideration of the people of Mars
+        </p>
+    </section>
+
+</div>
+</main>
+
+<footer>
+    <p class="mars-title">THE MARS ABYSS</p>
+    <p class="mars-motto">Beauty Will Be Saved.</p>
+    <p>
+        <a href="martian-edicts.html">The Martian Edicts</a>
+        &nbsp; | &nbsp;
+        <a href="index.html">Home</a>
+        &nbsp; | &nbsp;
+        <a href="contact.html">Contact</a>
+    </p>
+    <p>© 2025 The Mars Abyss</p>
+</footer>
+
+<script>
+
+    // VIDEO PROTECTION
+    (function() {
+        document.querySelectorAll('video').forEach(video => {
+            video.setAttribute('controlslist', 'nodownload');
+            video.addEventListener('contextmenu', (e) => e.preventDefault());
+            video.addEventListener('dragstart', (e) => e.preventDefault());
+        });
+        document.addEventListener('keydown', (e) => {
+            const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+            if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+                e.preventDefault();
+            }
+        });
+    })();
+/* HAMBURGER MENU */
+
+const menuToggle = document.getElementById('menuToggle');
+const menuContent = document.getElementById('menuContent');
+
+menuToggle.addEventListener('click', function() {
+    menuContent.classList.toggle('active');
+});
+
+document.addEventListener('click', function(event) {
+    if (!menuContent.contains(event.target) &&
+        !menuToggle.contains(event.target)) {
+        menuContent.classList.remove('active');
+    }
+});
+
+/* VIDEO AUDIO */
+
+const bgVideo = document.getElementById('bgVideo');
+const muteBtn = document.getElementById('muteBtn');
+
+bgVideo.muted = true;
+
+muteBtn.addEventListener('click', function() {
+    bgVideo.muted = !bgVideo.muted;
+
+    muteBtn.textContent = bgVideo.muted
+        ? '🔈 Unmute'
+        : '🔊 Mute';
+
+    if (bgVideo.paused) {
+        bgVideo.play().catch(error =>
+            console.log('Video playback:', error)
+        );
+    }
+});
+
+/* HIDE / SHOW CONTENT */
+
+const hideBtn = document.getElementById('hideBtn');
+let contentVisible = true;
+
+hideBtn.addEventListener('click', function() {
+    contentVisible = !contentVisible;
+
+    document.body.classList.toggle(
+        'content-hidden',
+        !contentVisible
+    );
+
+    hideBtn.textContent = contentVisible
+        ? 'Hide'
+        : 'Show';
+
+});
+</script>
+
+</body>
+</html>

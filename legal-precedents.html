@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legal Precedents | The Mars Abyss</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { background: #080706; scroll-behavior: smooth; }
+body { margin: 0; font-family: 'Cinzel', Georgia, serif; color: #2c1810; overflow-x: hidden; }
+
+/* BACKGROUND VIDEO */
+.bg-video {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    object-fit: cover; z-index: -2;
+}
+.bg-overlay {
+    position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+    background: radial-gradient(circle, transparent 40%, rgba(0,0,0,0.8) 100%);
+    z-index: -1; pointer-events: none;
+}
+
+/* CONTROLS */
+.controls {
+    position: fixed; top: 20px; right: 20px; z-index: 1000;
+    display: flex; gap: 10px;
+}
+.control-btn {
+    background: rgba(15, 10, 10, 0.85); color: #e0c68e; border: 1px solid #c5a45e;
+    padding: 8px 15px; border-radius: 20px; font-family: 'Orbitron', sans-serif;
+    font-size: 12px; cursor: pointer; backdrop-filter: blur(5px); transition: all 0.3s ease;
+}
+.control-btn:hover { background: #c5a45e; color: #000; }
+
+/* MARBLE DOCUMENT */
+.document-wrapper {
+    max-width: 900px; margin: 80px auto; position: relative; z-index: 10;
+    transition: opacity 0.5s ease;
+}
+.document-wrapper.hidden { opacity: 0; pointer-events: none; }
+
+.parchment {
+    /* Tinted grey for the Noir theme */
+    background-image: url('images/stockcake-elegant-marble-texture-531353.jpg');
+    background-size: cover;
+    background-attachment: fixed;
+    background-position: center;
+    background-blend-mode: multiply;
+    
+    padding: 80px 100px;
+    border: 4px solid #555555;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), inset 0 0 50px rgba(0, 0, 0, 0.1);
+    position: relative;
+}
+
+.back-btn {
+    position: absolute; top: 40px; left: 40px; color: #333333;
+    text-decoration: none; font-family: 'Orbitron', sans-serif; font-size: 12px;
+    padding: 6px 12px; border: 1px solid #333333; border-radius: 15px;
+    transition: all 0.3s ease;
+}
+.back-btn:hover { background: #333333; color: #fff; }
+
+/* TYPOGRAPHY */
+.tag { 
+    text-align: center; 
+    font-family: 'Orbitron', sans-serif; 
+    font-size: 11px; 
+    letter-spacing: 2px; 
+    color: #222; /* Darker grey */
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8); /* White highlight */
+    margin-bottom: 10px; 
+    font-weight: 600;
+}
+h1 { 
+    text-align: center; 
+    font-family: 'Orbitron', sans-serif; 
+    font-size: 32px; 
+    color: #000; /* Pure black */
+    text-shadow: 2px 2px 5px rgba(255, 255, 255, 0.9);
+    margin: 0 0 10px; 
+    letter-spacing: 1px; 
+}
+.subtitle { 
+    text-align: center; 
+    font-size: 15px; 
+    color: #222; 
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8);
+    letter-spacing: 2px; 
+    margin-bottom: 40px; 
+    font-weight: bold; 
+}
+.rule { 
+    height: 2px; 
+    background: linear-gradient(90deg, transparent, #333, transparent); 
+    margin: 30px 0; 
+}
+h2 { 
+    text-align: center; 
+    font-size: 22px; 
+    color: #111; 
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.7);
+    margin: 40px 0 20px; 
+    border-bottom: 1px solid rgba(0,0,0,0.3); 
+    padding-bottom: 10px; 
+}
+h3 { 
+    font-size: 16px; 
+    color: #111; 
+    margin: 20px 0 10px; 
+}
+p { 
+    font-size: 16px; 
+    line-height: 1.8; 
+    text-align: justify; 
+    margin: 12px 0; 
+    color: #1a120b; /* Very dark brown/black ink */
+    text-shadow: 0px 1px 2px rgba(255, 255, 255, 0.5); /* Soft base shadow */
+}
+.intro { 
+    font-size: 18px; 
+    text-align: center; 
+    line-height: 1.9; 
+    font-weight: 600; 
+    color: #111;
+}
+
+p, h2, h3, .intro, .quote, li {
+    /* A sharp, dark shadow that acts like an outline */
+    text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.8),
+    -1px -1px 3px rgba(255, 255, 255, 0.8),
+    0px 0px 5px rgba(255, 255, 255, 1);
+}
+
+.article {
+    margin: 25px 0; padding: 20px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-left: 4px solid #555;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 5px; transition: all 0.3s ease;
+}
+.article:hover { background: rgba(255, 255, 255, 0.8); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); }
+.article h3 { margin-top: 0; }
+.article-number { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 2px; color: #666; margin-bottom: 5px; }
+
+.quote { font-style: italic; text-align: center; padding: 20px; margin: 30px 0; background: rgba(0, 0, 0, 0.05); border-left: 3px solid #555; border-right: 3px solid #555; color: #222; }
+
+footer { text-align: center; margin-top: 50px; font-family: 'Orbitron', sans-serif; font-size: 11px; color: #555; letter-spacing: 1px; }
+
+@media (max-width: 768px) {
+    .document-wrapper { margin: 60px 15px; }
+    .parchment { padding: 60px 25px; }
+    .back-btn { top: 20px; left: 20px; }
+    h1 { font-size: 24px; margin-top: 20px; }
+    h2 { font-size: 18px; }
+    p { font-size: 14px; }
+    .intro { font-size: 15px; }
+    .controls { top: 10px; right: 10px; gap: 5px; }
+    .control-btn { font-size: 10px; padding: 6px 10px; }
+}
+</style>
+</head>
+<body>
+
+<video class="bg-video" id="bgVideo" autoplay muted loop playsinline>
+    <source src="videos/regent-and-silver-in-noir-city.mp4" type="video/mp4">
+</video>
+<div class="bg-overlay"></div>
+
+<div class="controls">
+    <button class="control-btn" id="toggleContent">🌌 Hide</button>
+    <button class="control-btn" id="muteBtn">🔇 Unmute</button>
+</div>
+
+<div class="document-wrapper" id="documentContent">
+    <div class="parchment">
+        <a href="martian-edicts.html" class="back-btn">← BACK TO EDICTS</a>
+
+        <div class="tag">THE MARTIAN JUDICIAL ARCHIVE</div>
+        <h1>LEGAL PRECEDENTS</h1>
+        <p class="subtitle">THE MEMORY AND INTERPRETATION OF THE LAW</p>
+        <div class="rule"></div>
+
+        <p class="intro">A judgment resolves a dispute. A precedent helps a civilization decide how it will approach the next one.</p>
+        <p>Martian legal precedents preserve the reasoning behind significant judicial decisions. They provide guidance when later cases raise similar questions, helping courts interpret laws consistently while recognizing that no two human circumstances are necessarily identical.</p>
+        <p>A precedent is not simply an old decision repeated without thought. It is a record of principles tested against circumstances, evidence, rights, and consequences.</p>
+
+        <h2>WHY PRECEDENTS MATTER</h2>
+        <div class="article">
+            <h3>Consistency Before Convenience</h3>
+            <p>People should not receive radically different treatment merely because their cases are heard by different authorities. Earlier decisions provide a framework for consistency and help protect individuals from arbitrary judgment.</p>
+        </div>
+        <div class="article">
+            <h3>Reasoning Must Be Visible</h3>
+            <p>A precedent should explain not only what was decided, but why. The arguments considered, the evidence accepted, and the principles applied must be available for examination.</p>
+        </div>
+        <div class="article">
+            <h3>Justice Must Remain Capable of Change</h3>
+            <p>New discoveries, changed circumstances, and previously overlooked rights may justify revisiting an earlier interpretation. Respect for precedent does not require repeating an injustice.</p>
+        </div>
+
+        <h2>FOUNDATIONAL PRECEDENT</h2>
+        <div class="article">
+            <p class="article-number">INTERPLANETARY CUSTODY · THE CHILD OF TWO WORLDS</p>
+            <h3>THE BALANCE DOCTRINE</h3>
+            <p>The custody dispute involving a child born on Mars to Earth-origin parents raised a fundamental question: can a planetary authority determine a child's future solely through territorial claims or parental demands?</p>
+            <p>The principle emerging from the case places the child's welfare and developing autonomy at the center of the legal analysis. Neither planetary origin nor political allegiance should automatically erase the child's relationship with the other world.</p>
+            <p class="quote">“Neither world may own her future.”</p>
+            <p>The Balance Doctrine is a guiding principle arising from the case. Its application must be considered alongside the actual provisions of Edict I — Interplanetary Custody Law and any applicable constitutional protections.</p>
+        </div>
+
+        <h2>HOW A PRECEDENT IS APPLIED</h2>
+        <div class="article">
+            <h3>01 — Identify the Legal Question</h3>
+            <p>The court determines which issue must be resolved and which legal provisions are relevant.</p>
+        </div>
+        <div class="article">
+            <h3>02 — Examine Earlier Decisions</h3>
+            <p>Relevant precedents are reviewed to understand the principles and reasoning used in comparable circumstances.</p>
+        </div>
+        <div class="article">
+            <h3>03 — Compare the Circumstances</h3>
+            <p>The court considers whether the facts are sufficiently similar for the earlier reasoning to apply. Differences in evidence, risk, rights, or context may lead to a different outcome.</p>
+        </div>
+        <div class="article">
+            <h3>04 — Explain the Decision</h3>
+            <p>The court records why it followed, distinguished, or reconsidered an earlier precedent. The reasoning becomes part of the legal record for future reference.</p>
+        </div>
+
+        <h2>WHEN A PRECEDENT SHOULD BE RECONSIDERED</h2>
+        <p>An earlier decision may deserve reconsideration when its underlying assumptions are no longer supported, when new evidence materially changes the issue, or when its application would conflict with fundamental rights.</p>
+        <p>Reconsideration should be reasoned and transparent. A court should explain what has changed and why the earlier interpretation is no longer appropriate. This protects both the integrity of the law and the public's ability to understand it.</p>
+
+        <h2>THE RESPONSIBILITY OF THE COURTS</h2>
+        <p>Judges and legal authorities must resist the temptation to use precedent as a shield against difficult questions. The law is strongest when its reasoning can withstand scrutiny, including scrutiny from those who disagree with the outcome.</p>
+        <p>Precedents are part of a civilization's institutional memory. They should preserve hard-won lessons, not prevent future generations from correcting mistakes.</p>
+
+        <div class="rule"></div>
+        <p class="intro">The law must remember its past without surrendering its future.</p>
+        
+        <footer>THE MARS ABYSS · MARTIAN JUDICIAL ARCHIVE</footer>
+    </div>
+</div>
+
+<script>
+    // VIDEO PROTECTION
+    (function() {
+        document.querySelectorAll('video').forEach(video => {
+            video.setAttribute('controlslist', 'nodownload');
+            video.addEventListener('contextmenu', (e) => e.preventDefault());
+            video.addEventListener('dragstart', (e) => e.preventDefault());
+        });
+        document.addEventListener('keydown', (e) => {
+            const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+            if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+                e.preventDefault();
+            }
+        });
+    })();
+
+    // CONTENT TOGGLE
+    const toggleBtn = document.getElementById('toggleContent');
+    const documentContent = document.getElementById('documentContent');
+    let isVisible = true;
+
+    toggleBtn.addEventListener('click', () => {
+        isVisible = !isVisible;
+        documentContent.classList.toggle('hidden', !isVisible);
+        toggleBtn.textContent = isVisible ? '🌌 Hide' : '📄 Show';
+    });
+
+    // AUDIO TOGGLE
+    const muteBtn = document.getElementById('muteBtn');
+    const bgVideo = document.getElementById('bgVideo');
+    let isMuted = true;
+
+    muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        bgVideo.muted = isMuted;
+        muteBtn.textContent = isMuted ? '🔇 Unmute' : '🔊 Mute';
+        if (!isMuted && bgVideo.paused) bgVideo.play();
+    });
+</script>
+</body>
+</html>
+
+
