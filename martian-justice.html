@@ -4,141 +4,230 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Martian Justice | The Mars Abyss</title>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-* { box-sizing: border-box; }
 
-html, body {
-    margin: 0;
-    padding: 0;
-    background: #080706;
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background: #50030a;
+}
+
+body {
+    position: relative;
+    width: 100%;
+    max-width: 768px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 1px 0 50px;
+
+    background-color: #50030a;
+    background-image: url('images/stockcake-rich-spiced-marble-3133065.jpg');
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-size: cover;
+    background-attachment: fixed;
+
     font-family: 'Cinzel', Georgia, serif;
 }
 
-/* =========================================
-   DESKTOP LAYOUT (Large & Centered)
-   ========================================= */
-body {
-    display: flex;
-    justify-content: center;
-    min-height: 100vh;
-}
-
-.frame {
-    width: 768px;
-    max-width: 100vw;
-    height: 1344px; /* Fixed height prevents the image from stretching */
-    margin: 40px 0; /* Space above and below the frame */
-    position: relative;
-    background-color: #1a0505;
-    background-image: url('images/royal-golden-frame-.jpg'); /* YOUR IMAGE */
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 100% 100%;
-    overflow: hidden; /* Keeps text inside the frame */
-}
-
-/* Update viewport height for mobile browsers */
-@supports (height: 100dvh) {
-    .frame { --fw: min(100vw, 768px, calc(100dvh * 0.5714)); }
-}
-
-/* =========================================
-   THE SCROLLING TEXT BOX (Works on both)
-   ========================================= */
-.scroll-content {
-    position: absolute;
-    inset: 28% 22% 24% 22%; /* Tune these to fit the text perfectly */
-    overflow-y: auto; 
-    padding: 14px 0.5em 14px 0;
-    color: #e0c68e;
-    font-size: 17px; /* Desktop size */
-    line-height: 1.55;
-    
-    scrollbar-width: thin;
-    scrollbar-color: rgba(212, 175, 55, 0.6) transparent;
-    
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-}
-
-.scroll-content::-webkit-scrollbar { width: 4px; }
-.scroll-content::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.6); border-radius: 10px; }
+/* RETURN BUTTON */
 
 .return-btn {
     position: absolute;
-    top: 4%;
-    left: 8%;
-    z-index: 10;
-    background: rgba(0, 0, 0, 0.5);
+    top: 28px;
+    left: 28px;
+
+    background: rgba(92, 4, 4, 0.65);
     color: #e0c68e;
     text-decoration: none;
-    padding: 0.4em 1.1em;
+
+    padding: 9px 15px;
     border-radius: 15px;
-    border: 1px solid #e0c68e;
+    border: 1px solid #a99061;
+
     font-family: 'Orbitron', sans-serif;
-    font-size: 12px;
-    white-space: nowrap;
+    font-size: 0.8rem;
+
+    z-index: 10;
+    transition: all 0.3s ease;
 }
 
-h1 { color: #ffcc00; font-family: 'Orbitron', sans-serif; font-size: 1.7em; line-height: 1.3; text-align: center; margin: 0 0 0.5em; }
-h2 { color: #ffd700; font-size: 1.2em; margin: 1.2em 0 0.5em; }
-p { color: #f5e6d3; font-size: 1em; line-height: 1.55; text-align: left; margin: 0 0 0.8em; }
-.scroll-quote { color: #ffcc00; font-size: 1.2em; font-style: italic; text-align: center; margin: 0.5em 0 1.2em; }
-.signature { color: #ffd700; font-size: 0.75em; font-style: italic; display: block; width: 100%; text-align: center; margin-top: 1.2em; }
+.return-btn:hover {
+    background: transparent;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(224,198,142,0.4);
+}
 
-/* =========================================
-   MOBILE LAYOUT (Claude's Full Screen Lock)
-   ========================================= */
-@media (max-width: 768px) {
-    html, body { height: 100%; overflow: hidden; }
-    
-    body { display: flex; align-items: center; justify-content: center; height: 100dvh; }
+/* MAIN DOCUMENT */
 
-    .frame {
-         /* frame width: as wide as the screen allows, but never taller than the screen */
-    --fw: min(100vw, 768px, calc(100vh * 0.5714));
+.scroll-content {
+    width: 86%;
+    margin: 115px auto 40px;
+    padding: 55px 55px 65px;
 
-    /* the reading box, as a share of the frame. Tune these three numbers. */
-    --safe-top: 28%;                /* below the arch and its centre ornament */
-    --safe-bottom: 24%;             /* above the floral crown at the bottom */
-    --safe-x: 22%;                  /* inside the gold side borders */
-        width: 100vw;
-        height: 100dvh;
-        margin: 0;
+    background: rgba(82, 3, 14, 0.86);
+    border: 1px solid rgba(192,168,116,0.65);
+    border-radius: 5px;
+
+    box-shadow:
+        0 0 25px rgba(61, 13, 13, 0.8),
+        inset 0 0 25px rgba(255,255,255,0.025);
+
+    color: #eee7d8;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+/* HEADINGS */
+
+h1 {
+    color: #e0c68e;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 30px;
+    line-height: 1.3;
+    text-align: center;
+    margin: 0 0 20px;
+
+    text-shadow: 0 0 12px rgba(224,198,142,0.25);
+}
+
+h2 {
+    color: #d5b77a;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 21px;
+    margin: 30px 0 12px;
+}
+
+/* BODY TEXT */
+
+p {
+    color: #eee7d8;
+    font-size: 16px;
+    line-height: 1.65;
+    text-align: justify;
+    margin: 0 0 16px;
+}
+
+strong {
+    color: #e0c68e;
+}
+
+/* QUOTATION */
+
+.scroll-quote {
+    color: #d5b77a;
+    font-size: 19px;
+    font-style: italic;
+    text-align: center;
+    margin: 12px 0 30px;
+    line-height: 1.6;
+}
+
+/* SIGNATURE */
+
+.signature {
+    color: #d5b77a;
+    font-size: 15px;
+    font-style: italic;
+    text-align: right;
+    margin-top: 35px;
+}
+
+/* =====================================
+   TABLETS
+===================================== */
+
+@media screen and (min-width: 600px) and (max-width: 768px) {
+
+    .scroll-content {
+        width: 88%;
+        padding: 48px 8% 55px;
+    }
+}
+
+/* =====================================
+   MOBILE PORTRAIT
+===================================== */
+
+@media screen and (max-width: 599px) {
+
+    body {
+        min-height: 100vh;
+    }
+
+    .return-btn {
+        top: 18px;
+        left: 5%;
+        font-size: 0.7rem;
+        padding: 7px 11px;
     }
 
     .scroll-content {
-        font-size: clamp(11px, calc(100vw / 30), 16px); /* Scales text to fit phone width */
+        width: 90%;
+        margin: 85px auto 30px;
+        padding: 35px 7% 45px;
     }
-    
+
+    h1 {
+        font-size: clamp(22px, 5vw, 28px);
+    }
+
+    h2 {
+        font-size: clamp(18px, 4vw, 21px);
+    }
+
+    p {
+        font-size: clamp(14px, 3.6vw, 16px);
+        line-height: 1.65;
+    }
+
+    .scroll-quote {
+        font-size: clamp(16px, 4vw, 19px);
+    }
+
+    .signature {
+        font-size: 14px;
+    }
+}
+
+/* =====================================
+   MOBILE LANDSCAPE
+===================================== */
+
+@media screen and (max-width: 768px)
+and (orientation: landscape) {
+
     .return-btn {
-        font-size: 10px;
+        top: 12px;
+        left: 3%;
+    }
+
+    .scroll-content {
+        width: 84%;
+        margin-top: 70px;
+        padding: 30px 8% 40px;
+    }
+
+    @media screen and (max-width: 768px) {
+    .scroll-content p {
+        text-align: left;
+        word-spacing: normal;
+        letter-spacing: normal;
     }
 }
-
-.scroll-quote {
-    color: #ffcc00;
-    font-size: 1.2em;
-    font-style: italic;
-    text-align: center;
-    margin: 0.5em 0 1.2em;
 }
 
-.signature {
-    color: #ffd700;
-    font-size: 0.75em;
-    font-style: italic;
-    display: block;
-    width: 100%;
-    text-align: center;
-    margin-top: 1.2em;
-}
 </style>
 </head>
+
 <body>
-    <div class="frame">
-        <a href="martian-edicts.html" class="return-btn">← RETURN TO EDICTS</a>
+
+<a href="martian-edicts.html" class="return-btn">← RETURN TO EDICTS</a>
 
         <main class="scroll-content">
             <h1>Martian Justice</h1>
