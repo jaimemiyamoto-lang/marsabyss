@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gravity Ties | The Mars Abyss</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { background: #080706; }
+body {
+    width: 100%; max-width: 768px; min-height: 1344px; margin: 0 auto;
+    background-color: #080706;
+    background-image: url('images/vintage-victorian-frame.jpg'); /* CHANGE IMAGE HERE */
+    background-repeat: no-repeat; background-position: center top; background-size: 100% 100%;
+    font-family: 'Cinzel', Georgia, serif;
+}
+.return-btn {
+    position: absolute; top: 5%; left: 8%;
+    background: rgba(0,0,0,0.5); color: #e0c68e; text-decoration: none;
+    padding: 5px 15px; border-radius: 15px; font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem; border: 1px solid #e0c68e; z-index: 10;
+}
+.scroll-content {
+    width: 100%; min-height: inherit; margin: 0 auto;
+    padding: 290px 105px 220px; color: #3b1f0b; font-family: 'Cinzel', Georgia, serif; font-size: 16px; line-height: 1.55;
+}
+h1 { color: #762d20; font-family: 'Orbitron', sans-serif; font-size: 30px; line-height: 1.3; text-align: center; margin: 0 0 20px; }
+h2 { color: #704018; font-family: 'Cinzel', Georgia, serif; font-size: 21px; margin: 20px 0 8px; }
+p { color: #3b1f0b; font-size: 16px; line-height: 1.55; text-align: justify; margin: 0 0 12px; }
+.scroll-quote { color: #783c19; font-size: 19px; font-style: italic; text-align: center; margin: 12px 0 22px; }
+.signature { color: #704018; font-size: 15px; font-style: italic; text-align: right; margin-top: 30px; }
+
+@media screen and (max-width: 768px) {
+    body { min-height: 175vw; }
+    .scroll-content { padding: 34vw 11% 24vw; font-size: 15px; }
+    h1 { font-size: clamp(22px, 4vw, 28px); }
+    h2 { font-size: clamp(18px, 3vw, 21px); }
+    p { font-size: clamp(14px, 2.1vw, 16px); }
+    .scroll-quote { font-size: clamp(16px, 2.6vw, 19px); }
+    .return-btn { top: 32vw; left: 10%; }
+}
+</style>
+</head>
+<body>
+    <a href="martian-edicts.html" class="return-btn">← RETURN TO EDICTS</a>
+    <main class="scroll-content">
+        <h1>Gravity Ties</h1>
+        <div class="scroll-quote">
+            "The Custody Battle That Shook Two Worlds."
+        </div>
+        
+        <h2>Exhibit A: The Gravity Report</h2>
+        <p>
+            <strong>Subject:</strong> Minor child, female, age 4 (Earth years).<br>
+            <strong>Condition:</strong> Born and raised on Mars (0.38g).
+        </p>
+        
+        <p>
+            The Terran court argues that the child should be returned to Earth to live with her father. However, the Martian Medical Assembly presents the following evidence:
+        </p>
+
+        <p>
+            A child born on Mars develops a skeletal structure and cardiovascular system optimized for low gravity. Returning this child to Earth's 1g environment would be catastrophic. Her heart, unaccustomed to pumping against Earth's gravity, would fail. Her bones, having never borne Earth's weight, would fracture under her own mass.
+        </p>
+
+        <h2>The Pro-Mars Argument</h2>
+        <p>
+            "To return her to Earth is not a repatriation. It is a death sentence. She is tied to this gravity. She is tied to this soil."
+        </p>
+
+        <h2>The Pro-Earth Argument</h2>
+        <p>
+            "The father has a legal right to his child. Earth has the medical technology to help her adapt. She is human, and she belongs on the planet of her ancestors."
+        </p>
+
+        <div class="signature">
+            Case File MRS-1204-001
+        </div>
+    </main>
+</body>
+</html>
+
+
