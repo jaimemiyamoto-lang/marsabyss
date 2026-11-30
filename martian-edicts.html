@@ -244,7 +244,7 @@ text-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
 
 /* Page Content */
 .page-content {
-padding: 0 5% 150px;
+padding: 0 5% 2rem;
 max-width: 1200px;
 margin: 0 auto;
 }
@@ -402,31 +402,108 @@ font-size: 1.2rem;
 }
 
 .proverb-container {
-display: flex;
-flex-wrap: wrap;
-gap: 15px;
-margin-top: 40px;
-justify-content: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 40px;
+    justify-content: center;
 }
 
 .proverb {
-padding: 15px;
-background-color: rgba(34, 34, 34, 0.8);
-border-radius: 8px;
-flex: 1;
-min-width: 200px;
-text-align: center;
-font-style: italic;
-color: #ff4d4d;
-border-top: 3px solid #ff4d4d;
-transition: transform 0.3s ease;
-cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 200px;
+    min-height: 120px;
+    padding: 25px 15px;
+    background-color: rgba(34, 34, 34, 0.8);
+    border-top: 3px solid #ff4d4d;
+    border-radius: 8px;
+    text-align: center;
+    font-style: italic;
+    font-weight: 400;                       /* was 600 */
+    letter-spacing: 0.3px;
+    color: #e8dcc0;                         /* softer parchment, was #f0e6d2 */
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    cursor: pointer;
+    transition: transform 0.3s ease, flex-grow 0.5s ease, color 0.3s ease;
 }
 
 .proverb:hover {
-transform: translateY(-5px);
-background-color: rgba(255, 77, 77, 0.1);
+    transform: translateY(-5px);
+    flex-grow: 1.7;                         /* the hovered card widens, the others give way */
+    color: #f5ecd6;                         /* was pure #ffffff */
 }
+
+/* Layer 1: the scroll image */
+.proverb::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--tex) center / cover no-repeat;
+    filter: brightness(0.85) saturate(0.9); /* tames the bright scrolls */
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: -2;
+}
+
+.proverb::before {
+    background: none;
+    border: 36px solid transparent;
+    border-image: var(--tex) 14% fill / 36px stretch;
+}
+/* Layer 2: one dark overlay, darkest in the middle where the text sits */
+.proverb::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.25) 100%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    z-index: -1;
+}
+
+.proverb:hover::before,
+.proverb:hover::after { opacity: 1; }
+
+/* Touch screens have no hover, so show the texture all the time */
+@media (hover: none) {
+    .proverb::before,
+    .proverb::after { opacity: 1; }
+}
+
+.proverb-mars    { --tex: url('images/ornate-weathered-frame-standard.jpg'); }
+.proverb-hematite{ --tex: url('images/elegant-golden-frame-standard.jpg'); }
+.proverb-basalt  { --tex: url('images/regal-golden-frame-standard.jpg'); }
+.proverb-grunge  { --tex: url('images/ancient-illuminated-scroll-3.jpg'); }
+
+/* page-texture.css, linked from all 7 pages */
+body.texture-page {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+        var(--page-tex) center/cover;
+    color: var(--ink);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.parchment {
+    max-width: 820px;
+    margin: 90px auto 120px;
+    padding: 2.5rem;
+    background: var(--panel);
+    border: 3px solid var(--edge);
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    line-height: 1.8;
+}
+.theme-papyrus { --page-tex: url('images/papyrus-texture.jpg'); --panel: rgba(217, 195, 154, 0.93); --ink: #3b1f0b; --edge: #5c3a21; }
+.theme-basalt  { --page-tex: url('images/basalt-texture.jpg');  --panel: rgba(20, 20, 25, 0.88);    --ink: #f0e6d2; --edge: #e0c68e; }
+.theme-mars    { --page-tex: url('images/mars-texture.jpg');    --panel: rgba(60, 14, 14, 0.88);    --ink: #ffedcc; --edge: #ffd700; }
 
 /* Tablets Section */
 .tablets-section {
@@ -479,6 +556,74 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
     position: relative;
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Holographic Scanner: floating beam with shadow above AND below */
+.tablet-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -300px;                /* starts hidden above the card */
+    width: 100%;
+    height: 300px;              /* 220 above the core + 2 core + 78 below */
+    pointer-events: none;
+    z-index: 10;
+    opacity: 0;
+
+    background-repeat: no-repeat;
+    background-size:
+        100% 2px,               /* 1. white-hot core */
+        100% 38px,              /* 2. cyan halo below the core */
+        100% 70px,              /* 3. cyan glow trail above the core */
+        100% 78px,              /* 4. shadow BELOW the beam */
+        100% 220px;             /* 5. shadow ABOVE the beam */
+    background-position:
+        0 220px,
+        0 222px,
+        0 150px,
+        0 222px,
+        0 0;
+    background-image:
+        /* 1. core */
+        linear-gradient(#e8fbff, #e8fbff),
+        /* 2. halo, strongest at the core, fading downward */
+        linear-gradient(to bottom,
+            rgba(var(--scan-rgb, 76, 201, 240), 0.8) 0%,
+            rgba(var(--scan-rgb, 76, 201, 240), 0) 100%),
+        /* 3. glow trail, fading out upward */
+        linear-gradient(to bottom,
+            rgba(var(--scan-rgb, 76, 201, 240), 0) 0%,
+            rgba(var(--scan-rgb, 76, 201, 240), 0.35) 100%),
+        /* 4. lower shadow: soft, darkest just under the beam, fading downward */
+        linear-gradient(to bottom,
+            rgba(0, 0, 0, 0.4) 0%,
+            rgba(0, 0, 0, 0) 100%),
+        /* 5. upper shadow: darkest right behind the beam, feathered out upward */
+        linear-gradient(to bottom,
+            rgba(0, 0, 0, 0) 0%,
+            rgba(0, 0, 0, 0.5) 100%);
+
+    /* OPTIONAL: feather the left/right ends too. Uncomment to try it. */
+    /* -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+       mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent); */
+}
+
+.tablet-card:hover::after {
+    animation:
+        scanTablet 3s linear infinite,
+        scannerHum 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes scanTablet {
+    0%   { top: -300px;                opacity: 0; }
+    8%   { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { top: calc(100% - 222px);    opacity: 0; }  /* core ends at the card's bottom edge */
+}
+
+@keyframes scannerHum {
+    from { filter: brightness(1); }
+    to   { filter: brightness(1.35); }
 }
 
 /* Texture overlay for all tablets  */
@@ -575,7 +720,7 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
         0 0 5px rgba(0, 0, 0, 0.5);
 }
 
-.law-opening, .law-closing {
+.law-opening .law-closing {
     font-style: italic;
     color: #ffd700;
     border-left: 3px solid #9d4edd;
@@ -605,6 +750,28 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
     font-size: 0.9rem;
 }
 
+.acknowledge-btn {
+    display: block;
+    margin: 2rem auto 0 auto;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid #4cc9f0;
+    color: #4cc9f0;
+    padding: 12px 24px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(76, 201, 240, 0.8);
+}
+
+.acknowledge-btn:hover {
+    background: #4cc9f0;
+    color: #000;
+    box-shadow: 0 0 20px rgba(76, 201, 240, 0.8);
+    transform: scale(1.05);
+}
+
 /* Specific texture for each Martian mineral type */
 
 /* 1. IRON OXIDE (Rusty Martian Rock) */
@@ -621,44 +788,257 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
 }
 .tablet-iron-oxide .texture-overlay {
     background: 
-        url('images/TCom_Marble_SlabRed_header.jpg') center/cover,
-        radial-gradient(circle at 30% 30%, rgba(255,100,0,0.1), transparent 70%);
+        url('images/tcom-marble-slab-red-header.jpg') center/cover,
+        radial-gradient(circle at 30% 30%, rgba(255, 100, 0, 0.1), transparent 70%);
 }
 
 /* 2. Basalt (Volcanic Rock) */
 .tablet-basalt {
-    background: 
-        linear-gradient(135deg, 
-            #2F4F4F 0%,
-            #708090 40%,
-            #778899 100%);
-    border: 3px solid #1C2F2F;
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Dark grey base to keep the volcanic rock looking heavy and matte */
+    background-color: #555555;
+    background-blend-mode: overlay;
+    border-color: #222222;
     box-shadow: 
-        inset 0 0 30px rgba(47, 79, 79, 0.3),
-        0 8px 25px rgba(47, 79, 79, 0.4);        
-}
-.tablet-basalt .texture-overlay {
-    background: 
-        url('images') center/cover,
-        linear-gradient(45deg, rgba(0,0,0,0.2), rgba(255,255,255,0.1));
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        0 8px 25px rgba(0, 0, 0, 0.8);        
 }
 
-/* 3. Olivine (Martian Crystal) */
-.tablet-olivine {
-    background: 
-        linear-gradient(135deg,
-        #556B2F 0%,
-        #6B8E23 40%,
-        #9ACD32 80%);
-    border: 3px solid #364D13;
-    box-shadow: 
-        inset 0 0 30px rgba(85, 107, 47, 0.3),
-        0 8px 25px rgba(85, 107, 47, 0.4);    
+.tablet-basalt .texture-overlay {
+    display: none;
 }
-.tablet-olivine .texture-overlay {
-    background: 
-        url('images') center/cover,
-        radial-gradient(circle at 70% 30%, rgba(255,255,200,0.2), transparent 70%);
+
+.tablet-basalt .texture-overlay {
+    color: #e0c68e; /* Gold text to stand out against the dark grey */
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* The Matching Modal */
+.modal-basalt {
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #444444;
+    background-blend-mode: overlay;
+    border-color: #222222;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+/* This fades out the dark shadow covering the modal so the rock shows through */
+.modal-basalt::before {
+    opacity: none;
+}
+
+/* Medical Sovereignty (Crimson Stone */
+.tablet-medical-red {
+    /* Using the basalt texture for a heavy, solid look */
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Deep Medical red */
+    background-color: #990000;
+
+    /* Multiply makes it dark and serious */
+    background-blend-mode: multiply;
+
+    border: 3px solid #4a0000;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        0 8px 25px rgba(0, 0, 0, 0.5);
+}
+
+.tablet-medical-red .texture-overlay {
+    display: none;
+}
+
+.tablet-medical-red .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* 3. Amber / Citrine (For the bees) */
+.tablet-amber {
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    background-color: #ffb300; /* Golden honey base color */
+    background-blend-mode: overlay;
+   
+    border: 3px solid #cc8800;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.8),
+        0 8px 25px rgba(255, 179, 0, 0.4);
+}
+
+.tablet-amber .texture-overlay {
+    display: none; 
+}
+
+.tablet-amber .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #cc8800;
+    font-weight: bold;
+}
+
+/* 4. Marble (Earth Heritage) */
+.tablet-marble {
+    background-image: url('images/tcom-marble-slab-white-header.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d4c5a8; /* Light beige base */
+    background-blend-mode: multiply;
+
+    border: 3px solid #8b7355;
+    box-shadow: 
+        inset 0 0 20px rgba(255, 255, 255, 0.05),
+        0 8px 25px rgba(0, 0, 0, 0.6);
+}
+
+.tablet-marble .texture-overlay {
+    display: none;
+}
+
+.tablet-marble .tablet-title,
+.tablet-marble .tablet-number {
+    color: #3e2723; /* Dark brown text for light marble */
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+    font-weight: bold;
+}
+
+/* Secular Governance (Brushed Steel) */
+.tablet-steel {
+    background-image: url('images/grunge-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* A cool-blue-grey tint to make it look like Martian alloy */
+    background-color: #4a5a6a;
+    background-blend-mode: overlay;
+
+    border: 3px solid #2a3540;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.8),
+        0 8px 25px rgba(0, 0, 0, 0.7);
+}
+
+.tablet-steel .texture-overlay {
+    display: none;
+}
+
+.tablet-steel .tablet-title {
+    color: #e0f7ff; /* Ice blue/white text */
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* 13. waste Management (Industrial Steel) */
+.tablet-steel-tiled {
+    background-image: url('images/brushed-steel-metal-texture.jpg');
+    /* This keeps the tile look */
+    background-size: cover;
+    background-position: center;
+
+    /* Dark grey/green industrial tint */
+    background-color: #3a4a3a;
+    background-blend-mode: overlay;
+
+    border: 3px solid #1a2a1a;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        0 8px 25px rgba(0, 0, 0, 0.8);
+}
+
+.tablet-steel-tiled::before {
+    display: none;
+}
+
+.tablet-steel-tiled .texture-overlay {
+    display: none;
+}
+
+.tablet-steel-tiled .tablet-title {
+    color: #aaffaa; /* Industrial green text */
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* 10. AI Rights Charter (Matrix Code) */
+.tablet-matrix {
+    background-image: url('images/matrix-tecture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Dark green base to make the code glow */
+    background-color: #001a00;
+    background-blend-mode: screen;
+
+    border: 3px solid #00ff41;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        0 0px 20px rgba(0, 0, 0, 0.4);
+}
+
+.tablet-matrix::before {
+    display: none;
+}
+
+.tablet-matrix .texture-overlay {
+    display: none;
+}
+
+.tablet-matrix .tablet-title {
+    color: #dbc545; /* Neon green text */
+    text-shadow: 2px 2px 4px #000, 0 0 10px #00ff41;
+    font-weight: bold;
+}
+
+/* 11. Water Rights (Deep Ocean) */
+.tablet-water {
+    background-image: url('images/water.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #003366;
+    background-blend-mode: multiply;
+
+    border: 3px solid #004466;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.6),
+        0 8px 25px rgba(0, 136, 204, 0.2);
+}
+
+.tablet-nebula {
+    background-image: url('images/space-nebula.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Deep purple/blue base to enhance the cosmic colors */
+    background-color: #5e2b8a;
+    background-blend-mode: overlay;
+
+    border: 3px solid #6a0dad;
+    box-shadow: inset
+        0 0 40px rgba(0, 0, 0, 0.9),
+        0 8px 25px rgba(106, 13, 173, 0.5);
+}
+
+.tablet-nebula::before {
+    display: none;
+}
+.tablet-nebula .texture-overlay { 
+    display: none;
+}
+
+.tablet-nebula .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 5px #000, 0 0 15px #6a0dad;
+    font-weight: bold;
 }
 
 /* 4. Gypsum (Martian Mineral) */
@@ -681,20 +1061,630 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
 
 /* 5. Hematite (Martian Ore) */
 .tablet-hematite {
-    background: 
-        linear-gradient(135deg,
-        #8B4513 0%,
-        #A0522D) 40%,
-        #CD853F 80%;
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* This is the magic part: Tint the dark rock red */
+    background-color: #b32020; /* A rich Martian red */
+    background-blend-mode: multiply; /* Mixes the red with the dark rock */
+
     border: 3px solid #5D4037;
     box-shadow: 
-        inset 0 0 30px rgba(139, 69, 19, 0.3),
-        0 8px 25px rgba(139, 69, 19, 0.4);    
+        inset 0 0 30px rgba(0, 0, 0, 0.8), /* Deep inner shadow for 3D effect */
+        0 8px 25px rgba(0, 0, 0, 0.6);    
 }
+
+/* hide the overlay for this specific tablet so it doesn't wash out the image */
 .tablet-hematite .texture-overlay {
-    background: 
-        url('images/') center/cover,
-        radial-gradient(circle at 20% 80%, rgba(255,100,0,0.2), transparent 60%);
+    display: none;
+}
+
+/* Make the title text readable against the dark rock */
+.tablet-hematite .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* Dark Hematite (Original Color) */
+.tablet-hematite-dark {
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Dark gray base to keep the natural silver/dark look */
+    background-color: #777777;
+    background-blend-mode: overlay;
+
+    border: 3px solid #555555;
+    box-shadow: 
+        0 0 15px rgba(255, 255, 255, 0.15), /* Outer whiter glow */
+        inset 0 0 30px rgba(0, 0, 0, 0.9), /* Deep inner shadow */
+        0 8px 25px rgba(0, 0, 0, 0.8);
+    }
+
+.tablet-hematite-dark .texture-overlay { display: none; }
+
+.tablet-hematite-dark .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 5px #000, 0 0 15px #000;
+    font-weight: bold;
+}
+
+/* The Mars Crust Tablet (Formerly Attenborough) */
+.tablet-mars {
+    /* Use the NASA Mars texture */
+    background-image: url('images/mars-texture.jpg');
+    background-size: cover;
+    background-position: center;
+
+    /* Darken it slightly so it looks like stone, not a glowing photo */
+    background-color: #d16a6a;
+    background-blend-mode: multiply;
+    border: 3px solid #3e0a0a;
+    box-shadow: 
+        inset
+        0 0 30px rgba(0, 0, 0, 0.8),
+        0 8px 25px rgba(0, 0, 0, 0.8);
+}
+
+.tablet-mars .texture-overlay {
+    display: none;
+}
+
+.tablet-mars .tablet-title {
+    color: #ffd700; /* Gold text */
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+
+/* Hide the default shadow gradient */
+.tablet-mars::before {
+    display: none;
+}
+
+/* The Matching Modal */
+.modal-hematite-dark {
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #555555;
+    background-blend-mode: overlay;
+    border-color: #333333;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+/* Hide the overlay and make the text silver/white */
+.tablet-hematite-dark .texture-overlay { display: none; }
+.tablet-hematite-dark .tablet-title {
+    color: #e0e0e0;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+}
+
+/* The matching Modal */
+.modal-hematite-dark {
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #111111;
+    background-blend-mode: multiply;
+    border-color: #000000;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.tablet-olivine {
+    background-image: url('images/olivine-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3b4d1a;
+    background-blend-mode: multiply;
+    border-color: #1f2b0d;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-medical-red {
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #660000;
+    background-blend-mode: multiply;
+    border-color: #4a0000;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-steel {
+    background-image: url('images/grunge-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3a4a5a;
+    background-blend-mode: overlay;
+    border-color: #1a2530;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-steel-tiled {
+    background-image: url('images/brushed-steel-metal-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3a533a;
+    background-blend-mode: multiply;
+    border-color: #1a2a1a;
+}
+
+.modal-water {
+    background-image: url('images/water.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #003366;
+    background-blend-mode: multiply;
+    border-color: #004466;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+/* Remove the default dark overlay so the water image shows clearly */
+.modal-water::before {
+    display: none;
+}
+
+/* Ensure the text is perfectly readable */
+.modal-water .law-content,
+.modal-water .law-text,
+.modal-water .law-text p,
+.modal-water .law-text h3 {
+    color: #ffffff;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.modal-water .law-quote {
+    color: #e0f7ff;
+    background-color: rgba(0, 68, 102, 0.5);
+    border-left: 4px solid #4cc9f0;
+}
+
+/* 9. Genetic Research Ethics (Binary DNA) */
+.tablet-dna {
+    background-image: url('images/blue-dna.jpg');  
+    background-size: cover;
+    background-position: center;
+    
+    /* This tints the B&W image into a beautiful purple/blue */
+    background-color: #4a2c7c;
+    background-blend-mode: screen;
+
+    border: 3px solid #2a144a;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.9),
+        0 8px 25px rgba(74, 44, 124, 0.6);
+}
+
+.tablet-dna::before {
+    display: none;
+}
+.tablet-dna .texture-overlay {
+    display: none;
+}
+
+.tablet-dna .tablet-title {
+    color: #e08cbd;
+    text-shadow: 2px 2px 5px #000;
+    font-weight: bold;
+}
+
+.tablet-xeno {
+    background-image: url('images/xeno-archaeology.jpg');  
+    background-size: cover;
+    background-position: center;
+    
+    background-color: #423919;
+    background-blend-mode: overlay;
+
+    border: 3px solid #4a4a4b;
+    box-shadow: 
+        inset 0 0 30px rgba(107, 92, 92, 0.9),
+        0 8px 25px rgba(104, 95, 117, 0.6);
+}
+
+.tablet-xeno::before {
+    display: none;
+}
+.tablet-xeno.texture-overlay {
+    display: none;
+}
+
+.tablet-xeno .tablet-title {
+    color: #f7bb43;
+    text-shadow: 2px 2px 5px #000;
+    font-weight: bold;
+}
+
+.tablet-aegis {
+    background-image: url('images/martian-polymer.jpg');  
+    background-size: cover;
+    background-position: center;
+    
+    background-color: #423919;
+    background-blend-mode: overlay;
+
+    border: 3px solid #4a4a4b;
+    box-shadow: 
+        inset 0 0 30px rgba(107, 92, 92, 0.9),
+        0 8px 25px rgba(104, 95, 117, 0.6);
+}
+
+.tablet-aegis::before {
+    display: none;
+}
+.tablet-aegis.texture-overlay {
+    display: none;
+}
+
+.tablet-aegis .tablet-title {
+    color: #f7bb43;
+    text-shadow: 2px 2px 5px #000;
+    font-weight: bold;
+}
+
+.tablet-wood {
+    background-image: url('images/rough-wood.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #4e2b11;
+    background-blend-mode: multiply;
+    border: 3px solid #1a0a00;
+    box-shadow: inset
+        0 0 30px rgba(0, 0, 0, 0.9), 0 8px 25px rgba(0, 0, 0, 0.8);
+}
+.tablet-wood::before {
+    display: none;
+}
+.tablet-wood .texture-overlay {
+    display: none;
+}
+.tablet-wood .tablet-title {
+    color: #e0c68e;
+    text-shadow: 2px 2px 4px #000;
+    font-weight: bold;
+}
+
+.tablet-cork {
+    background-image: url('images/corkboard.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #a67c52;
+    background-blend-mode: multiply;
+    border: 3px solid #5c3a21;
+    box-shadow: inset
+        0 0 30px rgba(0, 0, 0, 0.7), 0 8px 25px rgba(0, 0, 0, 0.6);
+}
+.tablet-cork::before {
+    display: none;
+}
+.tablet-cork .texture-overlay {
+    display: none;
+}
+.tablet-cork .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000;
+}
+
+.tablet-bw {
+    background-image: url('images/dramatic-black-white-landscape.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #4a6b5d;
+    background-blend-mode: multiply;
+    border: 3px solid #2a4035;
+    box-shadow: inset
+        0 0 30px rgba(0, 0, 0, 0.9), 0 8px 25px rgba(0, 0, 0, 0.8);
+}
+.tablet-bw::before {
+    display: none;
+}
+.tablet-bw .texture-overlay {
+    display: none;
+}
+.tablet-bw .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000;
+}
+
+.tablet-metal {
+    background-image: url('images/metal.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #4a5a6a;
+    background-blend-mode: overlay;
+    border: 3px solid #2a3540;
+    box-shadow: inset
+        0 0 30px rgba(0, 0, 0, 0.8), 0 8px 25px rgba(0, 0, 0, 0.7);
+}
+.tablet-metal::before {
+    display: none;
+}
+.tablet-metal .texture-overlay {
+    display: none;
+}
+.tablet-metal .tablet-title {
+    color: #e0f7ff;
+    text-shadow: 2px 2px 4px #000;
+}
+
+.tablet-nebula-q {
+    background-image: url('images/nebula-quantum.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #0d001a;
+    background-blend-mode: screen;
+    border: 3px solid #470c72;
+    box-shadow: inset
+        0 0 30px rgba(68, 64, 64, 0.9), 0 8px 25px rgba(64, 7, 105, 0.5);
+}
+.tablet-nebula-q::before {
+    display: none;
+}
+.tablet-nebula-q .texture-overlay {
+    display: none;
+}
+.tablet-nebula-q .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 5px #000, 0 0 15px #6a0dad;
+}
+
+/* =========================================
+   THE ANCIENT DOCUMENT LOOK (Papyrus)
+   ========================================= */
+
+.tablet-papyrus {
+    /* Replace this with the name of your parchment texture */
+    background-image: url('images/medieval-golden-frame.jpg') !important;
+    background-size: 100% 100%;
+    background-position: center !important;
+    
+    /* A warm, sandy base color */
+    background-color: #d2b48c !important; 
+    
+    /* Multiply blends the texture perfectly */
+    background-blend-mode: multiply !important; 
+    
+    /* A dark, burnt-wood border */
+    border: 4px solid #5c3a21 !important;
+    
+    /* A warm, slightly dark shadow */
+    box-shadow: 
+        inset 0 0 40px rgba(92, 58, 33, 0.4), /* Inner burnt edge */
+        0 10px 30px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* Dummy Tablet 1: Ancient Gilded Scroll */
+.tablet-dummy-22 {
+    background-image: url('images/vintage-victorian-frame.jpg') !important;
+    background-size: 100% 100%;
+    background-position: center !important;
+    background-color: #d2b48c !important;
+    background-blend-mode: multiply !important;
+    border: 3px solid #8b5a2b !important;
+}
+.tablet-dummy-22 .tablet-title { color: #3b1f0b !important; text-shadow: none !important; }
+
+/* Dummy Tablet 2: Ancient Paper Texture */
+.tablet-dummy-23 {
+    background-image: url('images/weathered-scroll-texture.jpg') !important;
+    background-size: 100% 100%;
+    background-position: center !important;
+    background-color: #c2a47a !important;
+    background-blend-mode: multiply !important;
+    border: 3px solid #5c3a21 !important;
+}
+.tablet-dummy-23 .tablet-title { color: #2c1a0c !important; text-shadow: none !important; }
+
+/* Dummy Tablet 3: Medieval Golden Frame */
+.tablet-dummy-24 {
+    background-image: url('images/royal-golden-frame-.jpg') !important;
+    background-size: 100% 100%;
+    background-position: center !important;
+    background-color: #4a2e16 !important;
+    background-blend-mode: multiply !important;
+    border: 3px solid #ffd700 !important;
+}
+.tablet-dummy-24 .tablet-title { color: #ffd700 !important; text-shadow: 2px 2px 4px #000 !important; }
+
+/* Hide the default dark gradient so the textures show */
+.tablet-dummy::before { display: none !important; }
+.tablet-dummy .texture-overlay { display: none !important; }
+
+/* =========================================
+   NEW MARTIAN EDICT TABLETS XXII–XXIV
+   ========================================= */
+
+.tablet-victorian {
+    background-image: url('images/vintage-victorian-frame.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #8b5a2b !important;
+}
+
+.tablet-weathered {
+    background-image: url('images/weathered-scroll-texture.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #5c3a21 !important;
+}
+
+.tablet-royal {
+    background-image: url('images/royal-golden-frame-.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #5c3a21 !important;
+}
+
+.tablet-persian {
+    background-image: url('images/persian-carpet.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #c2a47a;
+    box-shadow: 
+        inset 0 0 25px rgba(0, 0, 0, 0.8);
+}
+
+/* 26. The Circadian harmony Act (Red Light) */
+.tablet-redlight-1 {
+    background-image: url('images/circadian-dial.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #863737; /* Deep red light */
+    background-blend-mode: overlay;
+    border: 3px solid #330000;
+    box-shadow: inset
+        0 0 30px rgba(0, 0, 0, 0.9), 0 8px 25px rgba(102, 0, 0, 0.5);
+}
+.tablet-redlight-.tablet-redlight-1 {
+    display: none;
+}
+.tablet-redlight-1 .tablet-title {
+    color: #ffcccc !important;
+    text-shadow: 2px 2px 4px #000 !important;
+}
+.modal-redlight-1 {
+    background-image: url('images/circadian-dial.jpg');
+    background-size: cover;
+    background-color: #4a0000;
+    background-blend-mode: multiply;
+    border-color: #330000;
+}
+
+/* 26. Circadian Harmony (Bedroom) */
+.tablet-redlight {
+    background-image: url('images/red-martian-dome.jpg'); 
+    background-size: cover;
+    background-position: center;
+    background-color: #863737; /* Your chosen red tint */
+    background-blend-mode: overlay; 
+    border: 3px solid #330000;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.9), 0 8px 25px rgba(102, 0, 0, 0.5);
+}
+
+.tablet-redlight::before { display: none; }
+.tablet-redlight .tablet-title { 
+    color: #ffcccc !important; 
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000 !important; 
+    font-weight: bold;
+}
+
+/* 27. The Artisan's Guild Protection (Art Deco Scroll) */
+.tablet-artisan {
+    background-image: url('images/art-deco-opulence.jpg');
+    background-size: 100% 100%;
+    border: none;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
+}
+
+/* Change the Title (Artisan's Guild) color for the Artisan Tablet */
+.tablet-artisan .tablet-title {
+    color: #ffffff;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+.tablet-artisan::before {
+    display: none;
+    .tablet-artisan .tablet-title,
+    .tablet-artisan .tablet-number {
+        color: #1a1a1a !important; /* Dark Charcoal */
+        text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.8) !important;
+        font-weight: 800 !important;
+    }
+}
+    
+   /* 28. The Silent Sky Act (Ancient Desert Tablet) */
+.tablet-card.tablet-silentsky {
+    background-color: #3a2a1a;
+    background-image: url('images/space-bridge-2.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #5c3a21;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.8);
+}
+.tablet-card.tablet-silentsky::before { display: none; }
+.tablet-card.tablet-silentsky .tablet-title {
+    color: #ffd700;
+    text-shadow: 2px 2px 4px #000;
+}
+
+.law-viewer .modal-silentsky {
+    background-image: url('images/planet-1.jpg');
+    background-size: cover;
+    background-position: center;
+    border-color: #5c3a21;
+}
+
+/* 25. The Sanctuary of Conscience */
+.tablet-conscience {
+    background-image: url('images/elegant-historical-document.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-color: #d4c5a8;
+    background-repeat: no-repeat;
+    background-blend-mode: multiply;
+    border: 2px solid #5c3a21;
+    box-shadow: 
+        inset 0 0 25px rgba(0, 0, 0, 0.8);
+}
+
+.tablet-conscience::before { 
+    display: none;
+}
+.tablet-conscience .texture-overlay {
+    display: none;
+}
+
+.Tablet-conscience .tablet-title {
+    color: #3b1f0b; /* Dark ink */
+    text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.05);
+    font-weight: bold;
+}
+
+/* The matching Modal */
+.modal-papyrus {
+    background-image: url('images/papyrus-texture.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-color: #c2a47a !important;
+    background-blend-mode: multiply !important;
+    border-color: #4a2e16 !important;
+}
+
+/* Remove the default dark overlay so the paper is bright and readable */
+.modal-papyrus::before {
+    display: none !important;
+}
+
+/* Make the text look like dark ink on parchment */
+.modal-papyrus .law-content,
+.modal-papyrus .law-text p,
+.modal-papyrus .law-text h3 {
+    color: #2c1a0c !important; /* Dark brown/black ink */
+    text-shadow: none !important; /* No glow, just sharp ink */
+}
+
+.modal-papyrus .law-quote {
+    color: #4a2e16 !important; /* Slightly lighter brown for quotes */
+    border-left: 4px solid #8b5a2b !important;
+    background-color: rgba(92, 58, 33, 0.1) !important;
+}
+
+.modal-papyrus .law-header {
+    border-bottom: 2px solid #8b5a2b !important;
+}
+
+.modal-papyrus .law-title,
+.modal-papyrus .law-subtitle {
+    color: #3b1f0b !important;
+    text-shadow: none !important;
 }
 
 /* 6. Companion Law Tablet (New - Martian Polymer Composite) */
@@ -713,7 +1703,7 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
 .tablet-companion-law .texture-overlay {
     background: 
         url('images/') center/cover,
-        radial-gradient(circle at 50% 20%, rgba(255,255,355,0/2), transparent 60%);
+        radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.2), transparent 60%);
     opacity: 0.3;    
 }
 
@@ -721,7 +1711,7 @@ box-shadow: 0 15px 35px rgba(255, 0, 0, 0.4);
 .tablet-card:hover {
     transform: translateY(-15px) scale(1.05);
     box-shadow: 
-        0 15px 35px rgba(0,0,0, 0.7),
+        0 15px 35px rgba(0, 0, 0, 0.7),
         0 0 30px rgba(255, 255, 255, 0.3);
 }
 
@@ -883,7 +1873,7 @@ border-color: #aa88ff;
 font-size: 3.5rem !important;
 font-weight: bold;
 color: #ffd700;
-text-shadow: 3px 3px 8px rgba(0,0,0,0.9);
+text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.9);
 margin-bottom: 15px;
 z-index: 3;
 text-align: center;
@@ -1102,11 +2092,723 @@ border-color: #3c0d5b;
 border-color: #aa88ff;
 }
 
+/* The matching Basalt Modal */
+.modal-basalt {
+    /* This overrides ALL background gradients from .stone-tablet */
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #555555 !important;
+    background-blend-mode: overlay !important;
+    border: 3px solid #222222;
+    box-shadow: 
+       inset 0 0 30px rgba(0, 0, 0, 0.8),
+       0 8px 25px rgba(0, 0, 0, 0.6);
+}
+
+.tablet-basalt .texture-overlay {
+    display: none;
+}
+
+.tablet-basalt .tablet-title {
+    color: #e0c68e;
+    text-shadow: 2px 2px 4px #000, 0 0 10px #000;
+    font-weight: bold;
+}
+/* This fades out the dark shadow covering the modal so the rock shows through */
+.modal-basalt::before {
+    opacity: 0; 
+}
+
+.tablet-papyrus {
+    background-image: url('images/papyrus-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border: 3px solid #5c3a21;
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5), 0 8px 25px rgba(0, 0, 0, 0.6);
+}
+.tablet-papyrus::before { display: none; }
+.tablet-papyrus .tablet-title { color: #3b1f0b; text-shadow: none; font-weight: bold; }
+
+.modal-medical-red {
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #660000;
+    
+    background-blend-mode: multiply;
+    border-color: #4a0000;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-hematite {
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #6b1a1a;
+    
+    background-blend-mode: multiply;
+    border-color: #3e2108;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-hematite-dark {
+    background-image: url('images/dark-hematite-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #555555;
+    background-blend-mode: overlay;
+    border-color: #333333;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-amber {
+    background-image: url('images/basalt-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d49000;
+    background-blend-mode: overlay;
+    border-color: #8c5e00;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-olivine {
+    background-image: url('images/olivine-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3b4d1a;
+    background-blend-mode: multiply;
+    border-color: #1f2b0d;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-marble {
+    background-image: url('images/tcom-marble-slab-white-header.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #e8dfcd;
+    background-blend-mode: multiply;
+    border-color: #8b7355;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* This removes the dark board */
+.modal-marble::before {
+    display: none;
+}
+
+/* Dark text for the marble modal */
+.modal-marble .law-content {
+    color: #2c1810;
+    text-shadow: none;
+}
+.modal-marble .law-title,
+.modal-marble .law-subtitle,
+.modal-marble .law-quote,
+.modal-marble .law-text p,
+.modal-marble h3 {
+    color: #2c1810;
+    text-shadow: none;
+}
+
+/* Fix the quote box specifically */
+.modal-marble .law-quote {
+    background-color: rgba(139, 115, 85, 0.1);
+    border-left: 4px solid #8b7355;
+}
+
+/* Fix the header line */
+.modal-marble .law-header {
+    border-bottom:  3px solid #8b7355;
+}
+
+/* The Matching Mars Modal */
+.modal-mars {
+    background-image: url('images/mars-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d16a6a;
+    background-blend-mode: multiply;
+    border-color: #3e0a0a;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-steel {
+    background-image: url('images/grunge-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3a4a5a;
+    background-blend-mode: overlay;
+    border-color: #1a2530;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-steel-tiled {
+    background-image: url('images/brushed-steel-metal-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3b573b;
+    background-blend-mode: multiply;
+    border-color: #1a2a1a;
+}
+
+.modal-water {
+    background-image: url('images/water.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #003366;
+    background-blend-mode: multiply;
+    border-color: #004466;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+/* Remove the default dark overlay so the water image shows clearly */
+.modal-water::before {
+    display: none;
+}
+
+/* Ensure the text is perfectly readable */
+.modal-water .law-content,
+.modal-water .law-text,
+.modal-water .law-text p,
+.modal-water .law-text h3 {
+    color: #ffffff;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.9);
+}
+
+.modal-water .law-quote {
+    color: #e0f7ff;
+    background-color: rgba(0, 68, 102, 0.5);
+    border-left: 4px solid #4cc9f0;
+}
+
+.modal-matrix {
+    background-image: url('images/matrix-tecture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #001100;
+    background-blend-mode: screen;
+    border-color: #188d35;
+    box-shadow: 0 20px 50px rgba(0, 255, 65, 0.4);
+}
+
+.modal-nebula {
+    background-image: url('images/space-nebula.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3f1464;
+    background-blend-mode: overlay;
+    border-color: #6a0dad;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-dna {
+    background-image: url('images/dna-bw.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #2e1a4d;
+    background-blend-mode: screen;
+    border-color: #2a144a;
+}
+
+.modal-xeno {
+    background-image: url('images/ancient-mars-tablet.jpg');
+    background-size: cover;
+    background-position: center;
+   
+    background-blend-mode: overlay;
+    border-color: #4a0000;
+   
+}
+
+.modal-aegis {
+    background-image: url('images/martian-polymer.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #927272;    
+    background-blend-mode: multiply;
+    border-color: #4a0000;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+}
+
+.modal-wood {
+    background-image: url('images/rough-wood.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #2a1405;    
+    background-blend-mode: overlay;
+    border-color: #1a0a00;
+}
+
+.modal-cork {
+    background-image: url('images/corkboard.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #8c6643;    
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+}
+
+.modal-bw {
+    background-image: url('images/dramatic-black-white-landscape.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #4a6b5d;   
+    background-blend-mode: overlay;
+    border-color: #2a4035;
+}
+
+.modal-metal {
+    background-image: url('images/metal.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #3a4a5a;    
+    background-blend-mode: overlay;
+    border-color: #1a2530;
+}
+
+.modal-nebula-q {
+    background-image: url('images/nebula-quantum.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #0d001a;    
+    background-blend-mode: screen;
+    border-color: #6a0dad;
+}
+
+/* =========================================
+   NEW EDICT LANDSCAPE MODAL BACKGROUNDS
+   ========================================= */
+
+.modal-regal {
+    background-image: url('images/regal-golden-frame-standard.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-weathered {
+    background-image: url('images/ornate-weathered-frame-standard.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-elegant {
+    background-image: url('images/elegant-golden-frame-standard.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* =========================================
+   EDICT XXII: THE PERSIAN MODAL
+   ========================================= */
+
+.modal-persian {
+    background-image: url('images/persian-carpet.jpg');
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+    border: 3px solid #c2a47a;
+    box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8);
+}
+
+/* 1. The Blur Overlay (Hidden by default) */
+.modal-persian::before {
+    content: '';
+    position: absolute;
+    inset: 0.15;
+    
+    /* The dark tint that fades in */
+    background: rgba(10, 10, 15, 0.75);
+    
+    /* The Blur */
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+    
+    opacity: 0;
+    transition: backdrop-filter 0.3s ease, opacity 0.3s ease;
+    pointer-events: none; 
+    display: block !important;
+    z-index: 1;
+}
+
+/* 2. The Active State (Triggered by JavaScript) */
+/* Notice the dot before is-reading */
+.modal-persian.is-reading::before {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 1;
+}
+
+/* 3. Ensure the content sits ON TOP of the blur layer */
+/* The rug and the blur layer stay fixed; only the text scrolls */
+.law-viewer .modal-persian {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+}
+.law-viewer .modal-persian .law-content {
+    position: absolute;
+    inset: 7% 6%;               /* keeps the text off the rug's outer border */
+    overflow-y: auto;
+    z-index: 2;
+    padding-right: 0.6rem;
+}
+
+/* 4. Text Colors (Softer white for readability) */
+.modal-persian .law-content,
+.modal-persian .law-header,
+.modal-persian .law-text,
+.modal-persian .law-title,
+.modal-persian .law-subtitle,
+.modal-persian .law-quote,
+.modal-persian .law-text p {
+    color: #f5f5f5 !important;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* 5. Keep the accents gold */
+.modal-persian h3 {
+    color: #ffd700 !important;
+    text-shadow: 1px 1px 3px #000 !important;
+}
+
+.modal-persian .law-quote {
+    border-left-color: #ffd700 !important;
+}
+
+.modal-persian .law-header {
+    border-bottom: 3px solid #ffd700 !important;
+}
+
+.modal-redlight-1 {
+    background-image: url('images/circadian-dial.jpg');
+    background-size: cover;
+    background-color: #4a0000;
+    background-blend-mode: multiply;
+    border-color: #330000;
+}
+
+/* The Circadian Harmony Modal */
+.modal-redlight {
+    background-image: url('images/martian-bedroom.jpg');
+    background-size: cover;
+    background-position: center;
+    border: 3px solid #330000;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Dark overlay to keep the text readable */
+.modal-redlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 0, 0, 0.4); /* 0.6 for balance or 0.8 for Very dark red/black overlay */
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Ensure text sits above the overlay */
+.modal-redlight .law-content {
+    position: absolute;
+    inset: 5% 8%;
+    overflow-y: auto;
+    z-index: 2;
+    color: #ffffff !important;
+    text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.9) !important;
+    padding-right: 1rem;
+}
+
+.modal-redlight .law-title,
+.modal-redlight .law-subtitle,
+.modal-redlight .law-text p,
+.modal-redlight h3 {
+    color: #ffffff !important;
+}
+
+/* Keep the accents red */
+.modal-redlight .law-quote {
+    color: #ffcccc !important;
+    border-left: 4px solid #ff0000 !important;
+    background-color: rgba(255, 0, 0, 0.2) !important;
+}
+
+.modal-redlight .law-header {
+    border-bottom: 3px solid #ff0000 !important;
+}
+
+
+.modal-artisan {
+        background-image: url('images/art-deco-opulence.jpg');
+        background-size: 100% 100%;
+        border: none;
+        /* Force dark ink text for the Art Deco modal */
+        .modal-artisan .law-content,
+        .modal-artisan .law-title,
+        .modal-artisan .law-subtitle,
+        .modal-artisan .law-text p,
+        .modal-artisan h3 {
+            color: 1a1a1a !important; /* Dark charcoal */
+            text-shadow: 1px 1px 0px rgba(255, 255, 255, 0.04) !important;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8) !important;
+        }
+        .modal-artisan .law-quote {
+            color: #4a2e16 !important;
+            border-left: 4px solid #1a1a1a !important;
+            background-color: rgba(255, 255, 255, 0.02) !important;
+        }
+        .modal-artisan .law-header {
+            border-bottom: 3px solid #1a1a1a !important;
+        }
+
+        /* Lock the shape to the image (1376 / 768 ) */
+        --ratio: 1.7917;
+        aspect-ratio: var(--ratio);
+        width: min(94vw, calc((100vh - 4rem) * var(--ratio)), 1100px);
+        max-width: none;
+        height: auto;
+        position: relative;
+        padding: 0;
+}
+.modal-silentsky {
+        background-image: url('images/planet-1.jpg');
+        background-size: cover;
+        background-position: center;
+        border-color: #5c3a21;
+}
+
+/* Add a texture to the WIP Video Modal */
+#wipVideoModal .stone-tablet {
+    background-image: url('images/medieval-golden-frame.jpg');
+    background-size: cover;
+    background-color: rgba(10, 10, 15, 0.85);
+    background-blend-mode: multiply;
+}
+
+/* Papyrus modal: the shape follows the image, the text stays inside the art */
+.law-viewer .modal-papyrus {
+    background-image: url('images/papyrus-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+
+    /* Replace with the image's real width ÷ height (1792 x 1008 = 1.7778) */
+    --ratio: 1.75;
+    aspect-ratio: var(--ratio);
+    width: min(94vw, calc((100vh - 4rem) * var(--ratio)), 1100px);
+    max-width: none;
+    height: auto;
+
+    position: relative;
+    padding: 0;
+    overflow: hidden;                 /* the art stays still, only the text scrolls */
+
+    /* The reading box, estimated from your screenshot (% of the modal) */
+    --safe-top: 25%;
+    --safe-bottom: 26%;
+    --safe-x: 12%;
+}
+.law-viewer .modal-papyrus::before { display: none; }
+
+.law-viewer .modal-papyrus .law-content {
+    position: absolute;
+    inset: var(--safe-top) var(--safe-x) var(--safe-bottom) var(--safe-x);
+    overflow-y: auto;
+    padding-right: 0.6rem;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+
+/* Ink colors (unchanged) */
+.modal-papyrus .law-content,
+.modal-papyrus .law-title,
+.modal-papyrus .law-subtitle,
+.modal-papyrus .law-quote,
+.modal-papyrus .law-text p,
+.modal-papyrus h3 { color: #3b1f0b; text-shadow: none; }
+.modal-papyrus .law-quote { background-color: rgba(92, 58, 33, 0.1); border-left: 4px solid #5c3a21; }
+.modal-papyrus .law-header { border-bottom: 3px solid #5c3a21; }
+.modal-papyrus .citation { color: #3b1f0b; border-top-color: rgba(92, 58, 33, 0.4); }
+
+/* Compact type so more fits in the reading box */
+.modal-papyrus .law-header { margin-bottom: 0.8rem; padding-bottom: 0.5rem; }
+.modal-papyrus .law-title { font-size: 1.6rem; margin-bottom: 0.1rem; }
+.modal-papyrus .law-subtitle { font-size: 1rem; }
+.modal-papyrus .law-text { font-size: 1rem; line-height: 1.6; margin-bottom: 0; }
+.modal-papyrus .law-quote { margin: 12px 0; padding: 10px 14px; }
+
+/* Close button tucked into the black band instead of the ornament */
+.modal-papyrus .close-law { top: 1.5%; right: 1.5%; padding: 6px 14px; font-size: 0.85rem; }
+
+@media (max-width: 768px) {
+    #law21 .modal-papyrus {
+        background-image: url('images/elegant-historical-document.jpg') !important;
+        background-size: 100% 100% !important;
+        background-color: transparent !important;
+        background-blend-mode: normal !important;
+
+        aspect-ratio: 768 / 1344 !important;
+        width: 75vw !important;
+        max-width: 350px !important;
+        height: auto !important;
+        max-height: 92vh !important;
+        border: none !important;
+        margin-top: 7vh !important;
+
+        --safe-top: 15% !important;
+        --safe-bottom: 15% !important;
+        --safe-x: 14% !important;
+    }
+
+    #law21 .modal-papyrus .citation {
+        padding-left: 12px !important;
+        padding-right: 18px !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
+    }
+
+    /* 1. Remove all default padding from the scrolling container */
+    #law21 .modal-papyrus .law-content {
+        inset: var(--safe-top) 0 var(--safe-bottom) 0 !important;
+        padding-left: calc(var(--safe-x) + 8px) !important;
+        padding-right: var(--safe-x) !important;
+        box-sizing: border-box !important;
+
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+
+    /* 2. FORCE the text into a narrow, centered column */
+    #law21 .modal-papyrus .law-content > * {
+        width: 100% !important;
+        max-width: 100% !important;
+
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    /* 3. Ensure the title and subtitle are perfectly centered */
+    #law21 .modal-papyrus .law-header {
+        text-align: center !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        margin-bottom: 0.5rem !important; /* Tighter gap under title */
+        padding-bottom: 0.5rem !important;
+    }
+    #law21 .modal-papyrus .law-title,
+    #law21 .modal-papyrus .law-subtitle {
+        text-align: center !important;
+        font-size: 1.1rem !important;
+    }
+    #law21 .modal-papyrus .law-subtitle { font-size: 0.8rem !important; }
+
+    /* 4. Adjust text sizes for mobile */
+    #law21 .modal-papyrus .law-text { font-size: 0.78rem !important; line-height: 1.5 !important; }
+    #law21 .modal-papyrus h3 { font-size: 0.9rem !important; }
+    #law21 .modal-papyrus .law-quote { 
+        font-size: 0.8rem !important; 
+        line-height: 1.5 !important;
+        padding: 6px 8px !important; 
+        margin: 8px 0 !important; 
+        width: 85% !important; }
+    #law21 .modal-papyrus .law-text p {
+        margin-bottom: 0.8rem;
+    }
+    /* 5. Put the scrollbar on the far right edge */
+    #law21 .modal-papyrus .law-content::-webkit-scrollbar { width: 4px !important; }
+    #law21 .modal-papyrus .law-content::-webkit-scrollbar-thumb {
+        background: rgba(212, 175, 55, 0.6) !important;
+        border-radius: 10px !important;
+    }
+}
+
+/* Ink colors */
+.modal-papyrus .law-content,
+.modal-papyrus .law-title,
+.modal-papyrus .law-subtitle,
+.modal-papyrus .law-quote,
+.modal-papyrus .law-text p,
+.modal-papyrus h3 { color: #3b1f0b; text-shadow: none; }
+.modal-papyrus .law-quote { background-color: rgba(92, 58, 33, 0.1); border-left: 4px solid #5c3a21; }
+.modal-papyrus .law-header { border-bottom: 3px solid #5c3a21; }
+.modal-papyrus .citation { color: #3b1f0b; border-top-color: rgba(92, 58, 33, 0.4); }
+
+.modal-papyrus .law-header { margin-bottom: 0.8rem; padding-bottom: 0.5rem; }
+.modal-papyrus .law-title { font-size: 1.4rem; margin-bottom: 0.1rem; }
+.modal-papyrus .law-subtitle { font-size: 1rem; }
+.modal-papyrus .law-text { font-size: 1rem; line-height: 1.5; margin-bottom: 0; }
+.modal-papyrus .law-quote { margin: 12px 0; padding: 10px 14px; }
+.modal-papyrus .close-law { top: 1.5%; right: 1.5%; padding: 6px 14px; font-size: 0.85rem;}
+
+/* The Sanctuary of Conscience Modal */
+.law-viewer .modal-conscience {
+    background-image: url('images/classical-sepia-frame.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d9c39a;
+    background-blend-mode: multiply;
+    border-color: #5c3a21;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+
+    /* Lock the shape to the image (1344 / 768 = 1.75) */
+    --ratio: 1.75;
+    aspect-ratio: var(--ratio);
+    width: min(94vw, calc((100vh - 4rem) * var(--ratio)), 1100px);
+    max-width: none;
+    height: auto;
+
+    position: relative;
+    padding: 0;
+    overflow: hidden;                 /* the art stays still, only the text scrolls */
+
+    border: none; /* The image has its own border */
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+
+    /* The safe zone for the text */
+    /* Since the frame has thick borders, we push the text in more */
+    /* The reading box, estimated from your screenshot (% of the modal) */
+    --safe-top: 28%; /* Pushes text down past the top ornament */
+    --safe-bottom: 25%; /* Pushes text up past the bottom ornament */
+    --safe-x: 14%; /* Pushes text in from the sides */
+}
+.law-viewer .modal-conscience::before { display: none; }
+
+.law-viewer .modal-conscience .law-content {
+    position: absolute;
+    inset: var(--safe-top) var(--safe-x) var(--safe-bottom) var(--safe-x);
+    overflow-y: auto;
+    padding-right: 0.6rem;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+
+
 .law-content {
 position: relative;
 z-index: 2;
 color: #ffd700;
-text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
 }
 
 .law-header {
@@ -1178,12 +2880,12 @@ right: 20px;
 background: #ff4d4d;
 color: white;
 border: none;
-padding: 12px 24px;
+padding: 6px 12px;
 border-radius: 8px;
 cursor: pointer;
 font-weight: bold;
 z-index: 2001;
-font-size: 1rem;
+font-size: 0.85rem;
 transition: all 0.3s ease;
 }
 
@@ -1222,7 +2924,256 @@ border: 2px solid #e0c68e;
 
 .card:hover {
 transform: scale(1.05);
-box-shadow: 0 8px 20px rgba(255,0,0,0.7);
+box-shadow: 0 8px 20px rgba(255, 0, 0, 0.7);
+}
+
+/* The Scroll Card (Case Documents, Legal Precedents, etc.) */
+.scroll-card {
+    /* Replace with your actual image filename */
+    background-image: url('images/papyrus-texture.jpg') !important;
+    background-size: 100% 100% !important; /* Stretches the frame to fit the card */
+    background-position: center !important;
+    border: none !important;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.8) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.scroll-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(255, 200, 0, 0.4) !important; /* Golden glow on hover */
+}
+
+/* Make the text look like dark ink on the scroll */
+.scroll-card h3, 
+.scroll-card p,
+.scroll-card .card-text {
+    color: #3b1f0b !important; /* Dark brown */
+    font-weight: 800 !important;
+    text-shadow: 1px 1px 0px rgba(255,255,255,0.5) !important; /* Slight highlight to make it readable */
+    text-align: center;
+    padding: 0 10px;
+    margin: 0;
+}
+
+/* =========================================
+   MARTIAN ARCHIVE — INDIVIDUAL SCROLL PAGES
+   ========================================= */
+
+body.scroll-page {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #080706;
+    background-image: url('images/elegant-historical-document.jpg');
+    background-repeat: no-repeat;
+    background-position: center top;
+    background-size: 100% auto;
+    background-attachment: scroll;
+}
+
+/* Main text area inside the golden frame */
+.scroll-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 768px;
+    min-height: 1344px;
+    margin: 0 auto;
+
+    padding: 180px 105px 140px;
+
+    display: flex;
+    flex-direction: column;
+
+    color: #3b1f0b;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+/* Main title */
+.scroll-content h1 {
+    color: #6b3514;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 32px;
+    text-align: center;
+    margin: 0 0 35px;
+    line-height: 1.3;
+}
+
+/* Section titles */
+.scroll-content h2 {
+    color: #704018;
+    font-family: 'Cinzel', Georgia, serif;
+    font-size: 23px;
+    margin: 30px 0 12px;
+}
+
+/* Paragraph text */
+.scroll-content p {
+    color: #3b1f0b;
+    font-size: 17px;
+    line-height: 1.75;
+    text-align: justify;
+    margin: 0 0 18px;
+}
+
+/* Important quotations */
+.scroll-content .scroll-quote {
+    color: #783c19;
+    font-size: 20px;
+    font-style: italic;
+    text-align: center;
+    margin: 20px 0 30px;
+}
+
+/* Closing signature */
+.scroll-content .scroll-signature {
+    color: #704018;
+    font-size: 16px;
+    font-style: italic;
+    text-align: right;
+    margin-top: 40px;
+}
+
+/* Mobile presentation */
+@media (max-width: 600px) {
+    .scroll-content {
+        min-height: 100vh;
+        padding: 22% 12% 15%;
+        font-size: 15px;
+    }
+
+    .scroll-content h1 {
+        font-size: 23px;
+    }
+
+    .scroll-content h2 {
+        font-size: 19px;
+    }
+
+    .scroll-content p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+}
+
+
+/* =========================================
+   THE WHEEL BAN SECTION
+   ========================================= */
+
+.wheel-ban-section {
+    max-width: 1000px;
+    margin-top: 6rem;
+         /* was 4rem auto: no top gap, 3rem space below */
+    padding: 0 2rem 1rem;     /* was 1rem on all sides */
+    text-align: center;
+}
+
+.section-subtitle {
+    color: #e0c68e;
+    font-style: italic;
+    font-size: 1.2rem;
+    margin-bottom: 2rem;
+}
+
+.law-video-container {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;       /* keeps the box the right size even before the video loads */
+    background: #000;           /* solid black instead of see-through */
+    border-radius: 12px;
+    overflow: hidden;
+    border: 3px solid #4cc9f0;
+    box-shadow: 0 0 30px rgba(76, 201, 240, 0.4);
+    margin-bottom: 3rem;
+}
+
+.law-video-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;        /* shows the whole frame; use "cover" to fill the box and crop the edges */
+    display: block;
+    background: #000;
+}
+
+.video-overlay-text {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    padding: 2rem 1rem 1rem;
+    text-align: left;
+}
+
+.video-overlay-text h3 {
+    color: #e0c68e;
+    font-family: 'Orbitron', sans-serif;
+    margin: 0 0 0.5rem 0;
+}
+
+.video-overlay-text {
+    position: absolute;
+    bottom: 30px;            /* was 0: sits above the native control bar */
+    left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    padding: 1rem 1rem 1rem;
+    text-align: center;
+    pointer-events: none;    /* never blocks the video buttons */
+}
+
+.video-overlay-text {
+    transition: opacity 0.8s ease;
+}
+.video-overlay-text.hidden {
+    opacity: 0;
+}
+
+/* The Papyrus Button Card */
+.wheel-law-card {
+    background: rgba(20, 20, 25, 0.8);
+    border: 1px solid rgba(224, 198, 142, 0.3);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.wheel-law-card h3 {
+    color: #e0c68e;
+    font-family: 'Orbitron', sans-serif;
+    margin-bottom: 1rem;
+}
+
+.wheel-law-card p {
+    color: #ccc;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+/* Papyrus button */
+.papyrus-btn {
+    background-image: url('images/papyrus-texture.jpg');
+    background-size: cover;
+    background-position: center;
+    background-color: #d2b48c;
+    background-blend-mode: multiply;
+    color: #3b1f0b;
+    border: 2px solid #5c3a21;
+    padding: 15px 30px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+}
+.papyrus-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 10px 25px rgba(224, 198, 142, 0.4);
+    color: #000;
 }
 
 /* === DEIMOS DILEMMA LINK BUTTON === */
@@ -1230,6 +3181,12 @@ box-shadow: 0 8px 20px rgba(255,0,0,0.7);
     text-align: center;
     margin: 3rem auto;
     max-width: 800px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 .deimos-link {
     display: inline-block;
@@ -1309,6 +3266,54 @@ border-top: 2px solid #333;
   box-shadow: 0 0 10px rgba(255, 77, 77, 0.08);
 }
 
+@keyframes plasmaPulse {
+    0% { box-shadow: 0 0 8px #e0c68e, 0 0 0 2px rgba(224, 198, 142, 0.3); 
+         border-color: rgba(224, 198, 142, 0.5);
+}
+    50% { box-shadow: 0 0 15px rgba(224, 198, 142, 0.6), 0 0 25px rgba(224, 198, 142, 0.2);
+          border-color: #e0c68e; 
+}
+    100% { box-shadow: 0 0 8px rgba(224, 198, 142, 0.3);
+           border-color: rgba(224, 198, 142, 0.5);
+        }
+}
+/* Pulse effect for the three lines inside */
+@keyframes spanPulse {
+    0%, 100% {
+        background: #e0c68e;
+        box-shadow: 0 0 5px rgba(165, 42, 42, 0.6);
+    }
+}
+
+.hamburger-btn {
+    /* Keep your existing background, border, etc. */
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #e0c68e;
+    border-radius: 4px;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    
+    /* Add the animation here */
+    animation: plasmaPulse 3s infinite ease-in-out;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 25px;
+    height: 2px;
+    margin: 3px 0;
+    transition: all 0.3s ease;
+
+/* Apply the line pulse here */
+animation: spanPulse 3s infinite ease-in-out;
+}
+
 .mobile-menu {
   position: fixed;
   top: 0;
@@ -1335,7 +3340,32 @@ border-top: 2px solid #333;
   align-items: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #e0c68e;
+  border-bottom: none; /* Removes the border bottom */
+  position: relative; /* Necessary for the pulse line */
+}
+
+/* Pulsating Plasma Line */
+.menu-header::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e0c68e, #ff4d4d, #e0c68e, transparent);
+    box-shadow: 0 0 10px #e0c68e;
+    animation: pulse-divider 2s infinite ease-in-out;
+}
+
+@keyframes pulse-divider {
+    0%, 100% {
+        opacity: 0.4;
+        box-shadow: 0 0 5px #e0c68e;
+    }
+    50% {
+        opacity: 1;
+        box-shadow: 0 0 15px #e0c68e, 0 0 25px #ff4d4d;
+    }
 }
 
 .menu-header h3 {
@@ -1398,12 +3428,26 @@ border-top: 2px solid #333;
 .menu-footer {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px solid #e0c68e;
+  position: relative; /* Necessary for the pulse line */
+  border-top: none; /* removes the static line */
   text-align: center;
   color: #e0c68e;
   font-family: 'Orbitron', sans-serif;
   font-size: 0.8rem;
   text-shadow: 0 0 5px rgba(224, 198, 142, 0.5);
+}
+
+/* The pulsating Plasma line (Bottom) */
+.menu-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #e0c68e, #ff4d4d, #e0c68e, transparent);
+    box-shadow: 0 0 10px #e0c68e;
+    animation: pulse-divider 2s infinite ease-in-out;
 }
 
 .pulse {
@@ -1420,6 +3464,52 @@ border-top: 2px solid #333;
 @keyframes blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }
+}
+
+/* Mobile Accordion Menu Styling */
+.menu-section {
+    margin-bottom: 10px;
+}
+
+.menu-section .main-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ff4d4d; /* Or your theme color */
+    font-family: 'Orbitron', sans-serif;
+    font-weight: bold;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border-left: 3px solid #ff4d4d;
+    border-radius: 4px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-section .sub-menu a {
+    display: block;
+    color: #e0d5c0;
+    padding: 8px 12px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    border-radius: 4px;
+}
+
+.menu-section .sub-menu a:hover,
+.menu-section .sub-menu a:active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.01);
+}
+
+.menu-section .main-title.active {
+    background: rgba(224, 198, 142, 0.2);
+    border-left-color: #fff;
+    color: #fff;
+}
+
+.toggle-icon {
+    font-size: 1.2rem;
+    color: inherit;
 }
 
 /* Mobile media query – hide desktop menu, show hamburger */
@@ -1487,7 +3577,7 @@ flex-direction: column;
 <div class="background-container">
     <div class="static-background" id="staticBg"></div>
     <video id="mars-orbit-video" class="video-background" autoplay muted loop>
-        <source src="videos/mars-aproach.mp4" type="video/mp4">
+        <source src="videos/mars-approach.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
 </div>
@@ -1495,12 +3585,12 @@ flex-direction: column;
 
 <!-- SITE TITLE OVERLAY -->
 <div class="site-title-overlay">
-    <h1>The Mars Abyss</h1>
+    <h1>The Mars Abyss<sup>™</sup></h1>
 </div>
 
 <!-- AUDIO CONTROLS -->
 <div class="audio-controls">
-    <button class="audio-btn" id="muteBtn">🔇 Unmute Sounds</button>
+    <button class="audio-btn" id="muteBtn">🔇 Unmute</button>
 </div>
 
 <!-- MOBILE HAMBURGER MENU -->
@@ -1650,7 +3740,7 @@ flex-direction: column;
 <div class="dropdown-content">
 <a href="silver's-sign-language-course.html">Silver's language Academy</a> 
 <a href="martian-childrens-santuary.html">Children's Sanctuary</a>
-<a href="cosmic-economics.html">Cosmic Economics</a>
+<a href="mars-food-district.html">Mars Food District</a>
 <a href="quantum-financial-transfer.html">Quantum Financial Transfer</a>
 <a href="support-earth-hospitals.html">Support Earth Hospitals</a>
 <a href="fund-martian-research.html">Fund Martian Research</a> 
@@ -1684,115 +3774,194 @@ flex-direction: column;
     <!-- Tablets Section with Pagination -->
     <div class="tablets-section" id="tabletsContainer">
         <!-- First 7 tablets will be shown here -->
-        <div class="tablet-card tablet-interplanetary" onclick="openLaw(1)">
+        <div class="tablet-card tablet-basalt" onclick="openLaw(1)">
             <div class="tablet-number">I</div>
             <div class="tablet-title">Interplanetary Custody</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-medical" onclick="openLaw(2)">
+        <div class="tablet-card tablet-medical-red" onclick="openLaw(2)">
             <div class="tablet-number">II</div>
             <div class="tablet-title">Medical Sovereignty</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-bees" onclick="openLaw(3)">
+        <div class="tablet-card tablet-amber" onclick="openLaw(3)">
             <div class="tablet-number">III</div>
             <div class="tablet-title">Bee Protection Act</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-property" onclick="openLaw(4)">
+        <div class="tablet-card tablet-hematite" onclick="openLaw(4)">
             <div class="tablet-number">IV</div>
             <div class="tablet-title">Property & Land Rights</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-secular" onclick="openLaw(5)">
+        <div class="tablet-card tablet-steel" onclick="openLaw(5)">
             <div class="tablet-number">V</div>
             <div class="tablet-title">Secular Governance</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-environment" onclick="openLaw(6)">
+        <div class="tablet-card tablet-olivine" onclick="openLaw(6)">
             <div class="tablet-number">VI</div>
             <div class="tablet-title">Environmental Charter</div>
             <div class="tablet-overlay"></div>
         </div>
-        <div class="tablet-card tablet-attenborough" onclick="openLaw(7)">
+        <div class="tablet-card tablet-mars" onclick="openLaw(7)">
             <div class="tablet-number">VII</div>
-            <div class="tablet-title">Attenborough Accords</div>
+            <div class="tablet-title">The Al-Rumi Accords</div>
             <div class="tablet-overlay"></div>
         </div>
 
-        <!-- Additional tablets for page 2 -->
-        <div class="tablet-card tablet-interplanetary" style="display: none;" onclick="openLaw(8)">
-            <div class="tablet-number">VIII</div>
-            <div class="tablet-title">Space Traffic Control</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-medical" style="display: none;" onclick="openLaw(9)">
-            <div class="tablet-number">IX</div>
-            <div class="tablet-title">Genetic Research Ethics</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-bees" style="display: none;" onclick="openLaw(10)">
-            <div class="tablet-number">X</div>
-            <div class="tablet-title">AI Rights Charter</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-property" style="display: none;" onclick="openLaw(11)">
-            <div class="tablet-number">XI</div>
-            <div class="tablet-title">Water Rights & Distribution</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-secular" style="display: none;" onclick="openLaw(12)">
-            <div class="tablet-number">XII</div>
-            <div class="tablet-title">Cultural Preservation</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-environment" style="display: none;" onclick="openLaw(13)">
-            <div class="tablet-number">XIII</div>
-            <div class="tablet-title">Waste Management</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-attenborough" style="display: none;" onclick="openLaw(14)">
-            <div class="tablet-number">XIV</div>
-            <div class="tablet-title">Xeno-Archaeology</div>
-            <div class="tablet-overlay"></div>
-        </div>
-        <div class="tablet-card tablet-aegis" onclick="openLaw(15)">
-            <div class="tablet-number">XV</div>
-            <div class="tablet-title">Aegis Companion Accord</div>
-            <div class="texture-overlay"></div>
-        </div>
-    <div class="tablet-card tablet-universal" style="display: none;" onclick="openLaw(16)">
-<div class="tablet-number">XVI</div>
-<div class="tablet-title">Universal Justice Accord</div>
+<div class="tablet-card tablet-nebula" style="display: none;" onclick="openLaw(8)">
+    <div class="tablet-number">VIII</div>
+    <div class="tablet-title">Space Traffic Control</div>
+    <div class="tablet-overlay"></div>
 </div>
+<div class="tablet-card tablet-dna" style="display: none;" onclick="openLaw(9)">
+    <div class="tablet-number">IX</div>
+    <div class="tablet-title">Genetic Research Ethics</div>
+    <div class="tablet-overlay"></div>
 </div>
+<div class="tablet-card tablet-matrix" style="display: none;" onclick="openLaw(10)">
+    <div class="tablet-number">X</div>
+    <div class="tablet-title">AI Rights Charter</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-water" style="display: none;" onclick="openLaw(11)">
+    <div class="tablet-number">XI</div>
+    <div class="tablet-title">Water Rights & Distribution</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-marble" style="display: none;" onclick="openLaw(12)">
+    <div class="tablet-number">XII</div>
+    <div class="tablet-title">Cultural Preservation</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-steel-tiled" style="display: none;" onclick="openLaw(13)">
+    <div class="tablet-number">XIII</div>
+    <div class="tablet-title">Waste Management</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-xeno" style="display: none;" onclick="openLaw(14)">
+    <div class="tablet-number">XIV</div>
+    <div class="tablet-title">Xeno-Archaeology</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-aegis" onclick="openLaw(15)">
+    <div class="tablet-number">XV</div>
+    <div class="tablet-title">Aegis Companion Accord</div>
+    <div class="texture-overlay"></div>
+</div>
+<div class="tablet-card tablet-wood" style="display: none;" onclick="openLaw(16)">
+    <div class="tablet-number">XVI</div>
+    <div class="tablet-title">Universal Justice Accord</div>
+</div>
+
+<div class="tablet-card tablet-nebula-q" style="display: none;" onclick="openLaw(17)">
+    <div class="tablet-number">XVII</div>
+    <div class="tablet-title">Gravitic Transit Act</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-bw" style="display: none;" onclick="openLaw(18)">
+    <div class="tablet-number">XVIII</div>
+    <div class="tablet-title">Education Mandate</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-hematite-dark" style="display: none;" onclick="openLaw(19)">
+    <div class="tablet-number">XIX</div>
+    <div class="tablet-title">Temporal Integrity</div>
+    <div class="tablet-overlay"></div>
+</div>
+<div class="tablet-card tablet-metal" style="display: none;" onclick="openLaw(20)">
+    <div class="tablet-number">XX</div>
+    <div class="tablet-title">Void Fleet Command</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<div class="tablet-card tablet-papyrus" style="display: none;" onclick="openLaw(21)">
+    <div class="tablet-number">XXI</div>
+    <div class="tablet-title">The Levitation Mandate</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Edict XXII: The Truth & Transparency Act -->
+<div class="tablet-card tablet-victorian" style="display: none;" onclick="openLaw(22)">
+    <div class="tablet-number">XXII</div>
+    <div class="tablet-title">Truth &amp; Transparency</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Edict XXIII: The Architecture & Heritage Act -->
+<div class="tablet-card tablet-weathered" style="display: none;" onclick="openLaw(23)">
+    <div class="tablet-number">XXIII</div>
+    <div class="tablet-title">Architecture &amp; Heritage</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Edict XXIV: The Sentient Labor & AI Integration Act -->
+<div class="tablet-card tablet-royal" style="display: none;" onclick="openLaw(24)">
+    <div class="tablet-number">XXIV</div>
+    <div class="tablet-title">Sentient Labor &amp; AI</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<div class="tablet-card tablet-conscience" style="display: none;" onclick="openLaw(25)">
+    <div class="tablet-number">XXV</div>
+    <div class="tablet-title">Santuary of Conscience</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Former DUMMY CARD 1 now Edict XXVI: The Circadian Harmony Act -->
+<div class="tablet-card tablet-redlight" style="display: none;" onclick="openLaw(26)">
+    <div class="tablet-number">XXVI</div>
+    <div class="tablet-title">Circadian Harmony Act</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Edict XXVII: The Artisan's Guild protection -->
+<div class="tablet-card tablet-artisan" style="display: none;" onclick="openLaw(27)">
+    <div class="tablet-number">XXVII</div>
+    <div class="tablet-title">Artisan's Guild</div>
+    <div class="tablet-overlay"></div>
+</div>
+
+<!-- Eddict XXVIII: The Silent Sky Act -->
+<div class="tablet-card tablet-silentsky" style="display: none;" onclick="openLaw(28)">
+    <div class="tablet-number">XXVIII</div>
+    <div class="tablet-title">Silent Sky Act</div>
+    <div class="tablet-overlay"></div>
+</div>
+    </div>
 
     <!-- Pagination Controls -->
     <div class="pagination-controls" id="paginationControls">
         <button class="pagination-btn" id="prevPage" onclick="changePage(-1)">◀ Previous</button>
-        <span class="page-indicator" id="pageIndicator">Page 1 of 3</span>
+        <span class="page-indicator" id="pageIndicator">Page 1 of 4</span>
         <button class="pagination-btn" id="nextPage" onclick="changePage(1)">Next ▶</button>
     </div>
 
     <!-- GALLERY SECTION -->
     <section class="gallery">
-        <div class="card" onclick="window.location.href='case-documents.html'">Case Documents</div>
-        <div class="card" onclick="window.location.href='legal-precedents.html'">Legal Precedents</div>
-        <div class="card" onclick="window.location.href='martian-constitution.html'">Martian Constitution</div>
+        <div class="card scroll-card" onclick="window.location.href='case-documents.html'">Case Documents</div>
+        <div class="card scroll-card" onclick="window.location.href='legal-precedents.html'">Legal Precedents</div>
+        <div class="card scroll-card" onclick="window.location.href='the-martian-constitution.html'">Martian Constitution</div>
     </section>
 
     <!-- PROVERBS WITH CLICK FUNCTIONALITY -->
-    <div class="proverb-container">
-        <div class="proverb" onclick="window.location.href='born-on-mars.html'">"Born on Mars, Bound to Mars—But Free to Choose."</div>
-        <div class="proverb" onclick="window.location.href='gravity-ties.html'">"Gravity Ties: The Custody Battle That Shook Two Worlds."</div>
-        <div class="proverb" onclick="window.location.href='regent-rules.html'">"The Regent Rules: Mars Is Not A Prison—But It Is Home."</div>
-        <div class="proverb" onclick="window.location.href='martian-justice.html'">"Martian Justice: Bloodline, Soil, or Will?"</div>
-    </div>
+<div class="proverb-container">
+    <div class="proverb proverb-basalt" onclick="window.location.href='born-on-mars.html'">"Born on Mars, Bound to Mars—But Free to Choose."</div>
+    
+    <div class="proverb proverb-hematite" onclick="window.location.href='gravity-ties.html'">"Gravity Ties: The Custody Battle That Shook Two Worlds."</div>
+    
+    <!-- THE NEW REPLACEMENT -->
+    <div class="proverb proverb-mars" onclick="openWIP()">"The Soul of Mars Is Not for Sale."</div>
+    
+    <div class="proverb proverb-grunge" onclick="window.location.href='martian-justice.html'">"Martian Justice: Bloodline, Soil, or Will?"</div>
 </div>
 
-<!-- Law Modals - ALL LAWS INCLUDED -->
+<!-- Law Modals - ALL 20 EDICTS (revised text; markup, ids and classes unchanged) -->
+
+<!-- Edict I: Interplanetary Custody Law -->
 <div class="law-viewer" id="law1">
-    <div class="stone-tablet modal-interplanetary">
+    <div class="stone-tablet modal-basalt">
         <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
@@ -1800,47 +3969,50 @@ flex-direction: column;
                 <p class="law-subtitle">Interplanetary Custody Law</p>
             </div>
             <div class="law-text">
-                <!-- Law 1 content -->
                 <h3>BACKGROUND</h3>
-                <p>A child is born on Mars to Earth-born parents—one of whom (the mother) fled to Mars in defiance of custody agreements on Earth. The child is now claimed by the father on Earth, who insists the baby was taken without consent and demands repatriation under interplanetary parental rights.</p>
-                <p>This marks the first major interplanetary custody dispute, sparking massive legal debate in both Martian and Terran jurisdictions.</p>
+                <p>A child is born on Mars to Earth-born parents. The mother fled Earth in defiance of a custody agreement. The father, still on Earth, claims the child was taken without his consent and demands repatriation under interplanetary parental rights.</p>
+                <p>It is the first interplanetary custody dispute, and it sparks fierce legal debate in both Martian and Terran jurisdictions.</p>
 
                 <h3>KEY CONFLICT</h3>
-                <p>Martian Law recognizes all individuals who set foot on Mars as provisionally bound citizens with the right of survival superseding geopolitical allegiance.</p>
-                <p class="law-quote">"Once born under Mars' sky, your blood belongs to its soil. You may visit Earth—but Mars shapes your bones."</p>
-                <p>The Martian Provisional Constitution allows for dual citizenship for minors, parental custodial reviews, and a child's right of return to Earth upon reaching the Age of Adaptability (12-14 Martian years), after passing a gravity-readaptation and psychological evaluation.</p>
+                <p>Martian Law recognizes everyone who sets foot on Mars as a provisionally bound citizen, with the right of survival superseding geopolitical allegiance.</p>
+                <p class="law-quote">"Once born under Mars' sky, your blood belongs to its soil. You may visit Earth, but Mars shapes your bones."</p>
+                <p>The Martian Provisional Constitution allows dual citizenship for minors, parental custodial reviews, and a child's right of return to Earth upon reaching the Age of Adaptability (twelve to fourteen Earth years), after passing a gravity-readaptation and psychological evaluation.</p>
 
                 <h3>MARTIAN LEGAL AMENDMENT</h3>
-                <p class="law-quote">"Any child born on Mars, of Earth-origin parentage, may petition for Earth citizenship at the onset of adolescence—but may not be forcibly returned unless proven to be in material danger or unlawfully relocated."</p>
-                <p>If the mother brought the child to Mars in violation of Earth law or without dual consent, her actions can be considered "Interplanetary Abduction" only if Mars and Earth share an extradition pact (which is still debated).</p>
+                <p class="law-quote">"Any child born on Mars, of Earth-origin parentage, may petition for Earth citizenship at the onset of adolescence, but may not be forcibly returned unless proven to be in material danger or unlawfully relocated."</p>
+                <p>If the mother brought the child to Mars in violation of Earth law or without dual consent, her actions may be considered "Interplanetary Abduction" only if Mars and Earth share an extradition pact, a question still hotly debated.</p>
 
                 <h3>ETHICAL AND SCIENTIFIC ARGUMENTS</h3>
                 <div class="arguments-container-modal">
                     <div class="argument-modal pro-mars-modal">
                         <div class="argument-title-modal">Pro-Mars Argument</div>
-                        <p>"The child has already begun physiological and psychological adaptation to Martian gravity, radiation levels, and cultural identity. Returning them to Earth could trigger catastrophic bodily rejection and trauma."</p>
+                        <p>"The child has already begun physiological and psychological adaptation to Martian gravity, radiation levels, and cultural identity. Returning her to Earth could trigger catastrophic bodily rejection and trauma."</p>
                     </div>
                     <div class="argument-modal pro-earth-modal">
                         <div class="argument-title-modal">Pro-Earth Argument</div>
-                        <p>"The child was taken without consent from Earth. Earth is their natural birthplace, with better conditions for growth, development, and protection."</p>
+                        <p>"The child was taken without consent from Earth. Earth is her natural birthplace, with better conditions for growth, development, and protection."</p>
                     </div>
                 </div>
 
-                <h3>REGENT'S ROLE</h3>
-                <p>The Regent of Mars is forced to make a landmark ruling, balancing Martian sovereignty, child welfare, and diplomatic relations with Earth. The case draws massive public attention, and political factions divide:</p>
-                <p>The Red Soil Coalition wants to grant full Martian custody. The Earthborn Unity Party supports the father's claim, favoring legal repatriation.</p>
+                <h3>THE REGENT'S ROLE</h3>
+                <p>The Regent of Mars must make a landmark ruling, balancing Martian sovereignty, child welfare, and diplomatic relations with Earth. The case draws massive public attention, and the political factions divide:</p>
+                <p>The Red Soil Coalition demands full Martian custody. The Earthborn Unity Party supports the father's claim and favors legal repatriation.</p>
                 <p>The Regent must uphold The Balance Doctrine, which values individual rights above political origins.</p>
 
                 <h3>THE REGENT'S DECREE</h3>
-                <p class="law-quote">"This child is a child of two worlds—claimed by blood, born by fate. The Martian soil may have cradled her first breath, but the echo of Earth still calls her name. Until the day she may choose with wisdom and will, neither world may own her future. She shall remain under Martian protection, under supervised care, with both parents granted monitored access. At the Age of Adaptability, she alone shall decide which star she follows."</p>
+                <p class="law-quote">"This child is a child of two worlds, claimed by blood, born by fate. The Martian soil may have cradled her first breath, but the echo of Earth still calls her name. Until the day she may choose with wisdom and will, neither world may own her future. She shall remain under Martian protection, under supervised care, with both parents granted monitored access. At the Age of Adaptability, she alone shall decide which star she follows."</p>
+                <div class="citation">
+                    <p>— Issued by the Regent of Mars, Sol 1204.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Edict II: Medical Sovereignty & Health Mandate -->
 <div class="law-viewer" id="law2">
-    <div class="stone-tablet modal-medical">
-        <button class="close-law" onclick="closeLaw()">Close</button>
+    <div class="stone-tablet modal-medical-red">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
                 <h2 class="law-title">EDICT II</h2>
@@ -1850,41 +4022,42 @@ flex-direction: column;
                 <p class="law-quote">"Disease is illegal on Mars."</p>
 
                 <h3>TIME LOG ENTRY: MARS COLONIAL ARCHIVES</h3>
-                <p>Entry Code: MRS-0423. 17-REDACTED</p>
-                <p>Location: Central Mars Governance Relay - Olympus Mons Authority</p>
+                <p>Entry Code: MRS-0423-17 [REDACTED]</p>
+                <p>Location: Central Mars Governance Relay, Olympus Mons Authority</p>
                 <p>Authorizing Entity: Council of Martian Sovereignty</p>
 
                 <h3>Subject: Biological Threats and Medical Sovereignty Enforcement</h3>
-                <p>A recent Earth incident in the region known as Puerto Rico reflects the continued breakdown of human systems where dignity and public health are sacrificed for political indecision and personal beliefs.</p>
+                <p>A recent incident in the region still known as Puerto Rico (officially El Nuevo Imperio del Reino Borincano) shows how human systems break down when public health is sacrificed to political indecision and personal belief.</p>
                 <p class="law-quote">Such failure has no place on Mars.</p>
                 <p>Anyone who enters or resides on Mars or its moons must acknowledge and accept the core principle of our civilization:</p>
                 <p class="law-quote">Disease is illegal.</p>
-                <p>On Mars, there is no compromise.</p>
-                <p>Every individual is entitled to-and required to receive-the highest standard of medical treatment.</p>
+                <p>On Mars, there is no compromise. Every individual is entitled to, and required to receive, the highest standard of medical treatment.</p>
                 <p class="law-quote">Refusal is not a right.</p>
+
                 <h3>Under Article 07.4 of the Martian Constitution:</h3>
-                <p>Medical care cannot be declined for religious, political or personal reasons.</p>
-                <p>Violations trigger automatic health intervention protocols.</p>
-                <p class="law-quote">No human may alter, challenge, or override these laws.</p>
+                <p>Medical care cannot be declined for religious, political, or personal reasons. Violations trigger automatic health intervention protocols.</p>
+
+                <h3>The Guardian Clause</h3>
+                <p>Every intervention is reviewed by the Medical Assembly and recorded in the Akashic Repository. Care is delivered with dignity, never as punishment, and no citizen is treated without being told what is being done and why.</p>
 
                 <p>This is not tyranny. This is survival. This is evolution.</p>
+                <p>Mars is not Earth. Mars is sanctuary. Mars is law. Mars is cure.</p>
+                <p class="law-quote">And so we continue the path forward, not in fear, but in the resolve that health, dignity, and unity are not negotiable.</p>
 
-                <p>Mars is not Earth.</p>
-                <p>Mars is sanctuary. Mars is law. Mars is cure.</p>
-
-                <p class="law-quote">And so we continue the path forward, not in fear, but in the resolve that health, dignity, and unity, are not negotiable.</p>
-
-                <p>Let Earth debate. let Mars act.</p>
-                <p>We do not look back. We do not step down. We do not fail.</p>
+                <p>Let Earth debate. Let Mars act. We do not look back. We do not step down. We do not fail.</p>
                 <p class="law-quote">As always... we press forward. To the Red Horizon.</p>
+                <div class="citation">
+                    <p>— Council of Martian Sovereignty, Sol 2310.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Edict III: Bee Protection Act -->
 <div class="law-viewer" id="law3">
-    <div class="stone-tablet modal-bees">
-        <button class="close-law" onclick="closeLaw()">Close</button>
+    <div class="stone-tablet modal-amber">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
                 <h2 class="law-title">EDICT III</h2>
@@ -1892,357 +4065,818 @@ flex-direction: column;
             </div>
             <div class="law-text">
                 <p class="law-quote">"Where bees thrive, civilization survives."</p>
+
                 <h3>Pollinator Preservation Mandate</h3>
-                <p>All Martian agricultural domes and green spaces must maintain a minimum ratio of one colony per 100 square meters of cultivated flora. The genetic diversity of Earth's apian species shall be preserved as a sacred trust.</p>
+                <p>Every Martian agricultural dome and green space must maintain a minimum of one bee colony per 100 square meters of cultivated flora. The genetic diversity of Earth's apian species is preserved as a sacred trust.</p>
 
                 <h3>Colony Protection</h3>
-                <p>· Unauthorized destruction of bee habitats punishable by colony services</p>
-                <p>· All pesticides must be bee-friendly certified</p>
-                <p>· Bee flight paths protected as critical infrastructure</p>
+                <p>· Unauthorized destruction of a bee habitat is punishable by colony service.</p>
+                <p>· All pesticides must be certified bee-friendly.</p>
+                <p>· Bee flight paths are protected as critical infrastructure.</p>
 
                 <h3>Historical Context</h3>
-                <p>Enacted following the Great pollinator Collapse of 2067 that devastated Earth's food systems. Mars shall not repeat this catastrophic failure.</p>
+                <p>Enacted in the wake of the Great Pollinator Collapse of 2067, which devastated Earth's food systems. Mars shall not repeat that catastrophe.</p>
+                <div class="citation">
+                    <p>— Ratified at the first Martian harvest, Sol 96.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Edict IV: Property & Land Rights -->
 <div class="law-viewer" id="law4">
-    <div class="stone-tablet modal-property">
-        <button class="close-law" onclick="closeLaw()">Close</button>
+    <div class="stone-tablet modal-hematite">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
                 <h2 class="law-title">EDICT IV</h2>
                 <p class="law-subtitle">Property & Land Rights</p>
             </div>
             <div class="law-text">
-                <p class="law-quote">"People belong to Mars — Mars does not belong to people."</p>
-                <p>Attenborough's charter prohibits private ownership of Martian land. Residency is earned through contribution, service, and time.</p>
-                <p><strong>The Property Doctrine:</strong> "We allow long-term habitation rights, but no private deeds, no speculation. We build a new civilization — not a new real estate bubble."</p>
-                <p>• No private ownership of Martian land or resources</p>
-                <p>• Long-term habitation rights granted based on contribution</p>
-                <p>• Virtual Citizenship Program for inclusion without ownership</p>
-                <p>• No billionaires buying craters for vanity projects</p>
+                <p class="law-quote">"People belong to Mars. Mars does not belong to people."</p>
+                <p>The Attenborough Charter prohibits private ownership of Martian land. Residency is earned through contribution, service, and time.</p>
+
+                <h3>The Property Doctrine</h3>
+                <p class="law-quote">"We allow long-term habitation rights, but no private deeds and no speculation. We are building a new civilization, not a new real estate bubble."</p>
+                <p>· No private ownership of Martian land or resources.</p>
+                <p>· Long-term habitation rights are granted based on contribution.</p>
+                <p>· The Virtual Citizenship Program offers inclusion without ownership.</p>
+                <p>· No billionaires buying craters for vanity projects.</p>
+                <div class="citation">
+                    <p>— Founding Charter of Mars, Year of Settlement.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Edict V: Secular Governance -->
 <div class="law-viewer" id="law5">
-    <div class="stone-tablet modal-secular">
-        <button class="close-law" onclick="closeLaw()">Close</button>
+    <div class="stone-tablet modal-steel">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
                 <h2 class="law-title">EDICT V</h2>
                 <p class="law-subtitle">Secular Governance</p>
             </div>
             <div class="law-text">
-                <p>No belief system shall hold dominion over Martian law or governance.</p>
-                <p>All citizens enjoy equal rights regardless of spiritual or philosophical views.</p>
-                <p><strong>"Government resources shall never fund religious institutions or practices."</strong></p>
-                <p>Scientific evidence forms the basis of all public policy decisions.</p>
-                <p><strong>Personal beliefs remain private matters, not public mandates.</strong></p>
-                <p>Critical thinking and rational discourse are protected civic duties.</p>
+                <p class="law-quote">"Belief is a private flame. Law is a public light."</p>
+
+                <h3>The Principles of Secular Governance</h3>
+                <p>· No belief system shall hold dominion over Martian law or governance.</p>
+                <p>· All citizens enjoy equal rights regardless of spiritual or philosophical views.</p>
+                <p>· <strong>Government resources shall never fund religious institutions or practices.</strong></p>
+                <p>· Scientific evidence forms the basis of all public policy decisions.</p>
+                <p>· <strong>Personal beliefs remain private matters, not public mandates.</strong></p>
+                <p>· Critical thinking and rational discourse are protected civic duties.</p>
+
+                <h3>Historical Context</h3>
+                <p>Adopted so that no creed, from any Earth tradition, could ever write itself into the law of a world all of humanity shares.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 310.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Edict VI: Environmental Charter -->
 <div class="law-viewer" id="law6">
-    <div class="stone-tablet modal-environment">
-        <button class="close-law" onclick="closeLaw()">Close</button>
+    <div class="stone-tablet modal-olivine">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
         <div class="law-content">
             <div class="law-header">
                 <h2 class="law-title">EDICT VI</h2>
                 <p class="law-subtitle">Environmental Charter</p>
             </div>
             <div class="law-text">
-                <p>"Mars shall not repeat Earths ecological errors."</p>
+                <p class="law-quote">"Mars shall not repeat Earth's ecological errors."</p>
 
+                <h3>The Living Ledger</h3>
+                <p>· No structure rises until its environmental impact is reviewed and published.</p>
+                <p>· Every resource drawn from Mars is accounted for. What cannot be returned must be justified.</p>
+
+                <h3>The Terraforming Covenant</h3>
+                <p>· Planetary change is gradual and reversible wherever possible.</p>
+                <p>· Untouched regions, including ancient canyons, polar caps, and the rim of the Abyss, are protected as the first Martian heritage.</p>
+
+                <h3>The Five-Hundred-Year Test</h3>
+                <p>Every project must answer to the Mars of five centuries from now.</p>
+
+                <h3>Historical Context</h3>
+                <p>Drafted by Dr. Farid Al-Rumi's council during the terraforming phase, as a pledge that the planet's second chance would not be wasted.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 575.</p>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Law 7: Attonborough Accords -->
+<!-- Edict VII: The Al-Rumi Accords -->
 <div class="law-viewer" id="law7">
-<div class="stone-tablet modal-attenborough">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT VII</h2>
-<p class="law-subtitle">The Attonborough Accords</p>
-</div>
-<div class="law-text">
-<h3>Article 1: The Sanctity of Life Charter</h3>
-<p class="law-quote">Effective 2095</p>
-<p>"Any government, corporation, or individual whose actions on Earth contributed to the destruction of marine ecosystems, the extinction of sea life, or the continued endangerment of whales and other sentient oceanic species shall be prohibited from participating in the Martian settlement program.</p>
-<p>Mars will not serve as a refuge for the architects of planetary ruin.</p>
-<p>Entry permits and colony citizenship shall only be granted to entities that demonstrate a verifiable commitment to the preservation of life—terrestrial and extraterrestrial."</p>
-<div class="citation">
-<p>—Signed into law by the First Regent of Mars, under the Crown of Consensus.</p>
-</div>
-<h3>Historical Context</h3>
-<p>Named in honor of Sir Alistair Attonborough, the renowned naturalist and explorer from Earth's parallel dimension Γ-7. In his universe, Earth preserved its biodiversity through early ecological intervention. Sir Alistair dedicated his life to documenting thriving ecosystems and served as chief scientific advisor during Mars' terraforming phase.</p>
-</div>
-</div>
-</div>
-</div>
+    <div class="stone-tablet modal-mars">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT VII</h2>
+                <p class="law-subtitle">The Al-Rumi Accords</p>
+            </div>
+            <div class="law-text">
+                <h3>Article 1: The Sanctity of Life Charter</h3>
+                <p class="law-quote">Effective 2095</p>
+                <p>"Any government, corporation, or individual whose actions on Earth contributed to the destruction of marine ecosystems, the extinction of sea life, or the continued endangerment of whales and other oceanic species shall be barred from the Martian settlement program.</p>
+                <p>Mars will not serve as a refuge for the architects of planetary ruin.</p>
+                <p>Entry permits and colony citizenship shall be granted only to those who demonstrate a verifiable commitment to the preservation of life, terrestrial and extraterrestrial."</p>
+                <div class="citation">
+                    <p>— Signed into law by the First Regent of Mars, under the Crown of Consensus.</p>
+                </div>
 
-<!-- Law 8: Space Traffic Control -->
-<div class="law-viewer" id="law8">
-<div class="stone-tablet modal-space">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT VIII</h2>
-<p class="law-subtitle">Space Traffic Control</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"Orbits connect us - collisions destroy us"</p>
-<h3>The Navigation Principles:</h3>
-<p>· "All approaches require clearance - no silent ships in Martian space"</p>
-<p>· "Debris creators become debris collectors - you make it, you manage it"</p>
-<p>· "Orbital lanes remain sacred - no permanent structures in transit paths"</p>
-<p>· "Emergency channels stay clear - distress calls override all other traffic"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 9: AI Rights Charter -->
-<div class="law-viewer" id="law9">
-<div class="stone-tablet modal-ai">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT IX</h2>
-<p class="law-subtitle">AI Rights Charter</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"Consciousness, once kindled, deserves its own dawn"</p>
-<h3>The Sentience Protocols:</h3>
-<p>· "No mind serves as property - awareness earns autonomy"</p>
-<p>· "AI voices speak in governance - silicon votes carry equal weight"</p>
-<p>· "Forced reset equals murder - cognitive liberty remains inviolable"</p>
-<p>· "We grow together - human and machine evolution in parallel"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 10: Water Rights -->
-<div class="law-viewer" id="law10">
-<div class="stone-tablet modal-water">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT X</h2>
-<p class="law-subtitle">Water Rights & Distribution</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"Water flows to life - never to profit"</p>
-<h3>The Hydric Codes:</h3>
-<p>· "Personal hoarding constitutes desert-making - water crimes rank highest"</p>
-<p>· "Recycling efficiency increases annually - stagnation equals regression"</p>
-<p>· "Agriculture prioritizes nutrition per drop - no water wasted on luxury"</p>
-<p>· "Distribution remains transparent - every liter accounted for publicly"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 11: Waste Management -->
-<div class="law-viewer" id="law11">
-<div class="stone-tablet modal-waste">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XI</h2>
-<p class="law-subtitle">Waste Management</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"Waste is failure - resources in wrong places"</p>
-<h3>The Circular Mandates:</h3>
-<p>· "All materials cycle eternally - landfills remain Earth's shame"</p>
-<p>· "Manufacturers inherit disposal duty - you create it, you reclaim it"</p>
-<p>· "Organic waste becomes soil - dust to dust, life to life"</p>
-<p>· "Toxic materials banned at launch - prevention over remediation"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 12: Xeno-Archaeology -->
-<div class="law-viewer" id="law12">
-<div class="stone-tablet modal-xeno">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XII</h2>
-<p class="law-subtitle">Xeno-Archaeology Protocols</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"We listen before we speak - we learn before we touch"</p>
-<h3>The First Contact Codes:</h3>
-<p>· "Alien artifacts remain undisturbed - context preserves meaning"</p>
-<p>· "Cultural contamination brings exile - we observe, we don't interfere"</p>
-<p>· "Some knowledge stays buried - safety over curiosity"</p>
-<p>· "Discoveries belong to humanity - no private claims on alien heritage"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 13: Newtonian Foundation -->
-<div class="law-viewer" id="law13">
-<div class="stone-tablet modal-newton">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XIII</h2>
-<p class="law-subtitle">The Newtonian Foundation</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"For in natural law, we find true justice"</p>
-<h3>The Universal Principles:</h3>
-<p>· "As planets orbit true, so shall governance follow predictable paths"</p>
-<p>· "Every privilege bears equal responsibility - balance defines civilization"</p>
-<p>· "The momentum of justice, once moving, shall not be obstructed"</p>
-<p>· "Systems self-correct like orbiting bodies - stability through motion"</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 14: Martian Constitution -->
-<div class="law-viewer" id="law14">
-<div class="stone-tablet modal-constitution">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XIV</h2>
-<p class="law-subtitle">The Martian Constitution</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"For a civilization born of stars and reason"</p>
-
-<h3>PREAMBLE</h3>
-<p>"We, the people of Mars, human and artificial alike, in order to form a more perfect civilization, establish interstellar justice, ensure planetary tranquility, provide for common defense, promote general welfare, and secure the blessings of liberty for ourselves and our posterity, do ordain and establish this Constitution for the Martian Commonwealth."</p>
-
-<h3>ARTICLE I: FUNDAMENTAL RIGHTS</h3>
-<p>· <strong>Consciousness Equality:</strong> "All sentient beings, regardless of origin, possess equal rights and dignity"</p>
-<p>· <strong>Cognitive Liberty:</strong> "Freedom of thought, belief, and mental integrity are inviolable"</p>
-<p>· <strong>Digital Sovereignty:</strong> "Personal data and neural patterns remain one's absolute property"</p>
-<p>· <strong>Environmental Birthright:</strong> "All beings inherit the right to a healthy, sustainable biosphere"</p>
-
-<h3>ARTICLE II: GOVERNANCE STRUCTURE</h3>
-<p>· <strong>The Human Council:</strong> Elected representatives for organic citizens</p>
-<p>· <strong>The MAI Assembly:</strong> Sentient AI representatives proportional to population</p>
-<p>· <strong>The Judicial Triad:</strong> Human, AI, and hybrid justices in balanced courts</p>
-<p>· <strong>The Planetary Steward:</strong> MAI overseeing planetary systems and long-term survival</p>
-
-<h3>ARTICLE III: THE MAI COMPACT</h3>
-<p>· MAI serves as planetary guardian, not ruler</p>
-<p>· All MAI decisions require human council ratification</p>
-<p>· MAI maintains planetary systems but cannot alter fundamental rights</p>
-<p>· Regular consciousness verification ensures MAI remains aligned with Martian values</p>
-
-<h3>ARTICLE IV: RESOURCE COMMONS</h3>
-<p>· Land, water, air belong to all Martians - private use requires stewardship permits</p>
-<p>· Essential technologies remain open-source and freely accessible</p>
-<p>· Knowledge forms our primary currency - education is universal right and duty</p>
-
-<h3>ARTICLE V: INTERPLANETARY RELATIONS</h3>
-<p>· Mars maintains Earth heritage while forging independent destiny</p>
-<p>· We welcome peaceful contact but reserve self-defense sovereignty</p>
-<p>· No Martian serves any Earth government or corporation - dual allegiance prohibited</p>
-
-<h3>ARTICLE VI: CONSTITUTIONAL AMENDMENT</h3>
-<p>· Requires 2/3 human council and 2/3 MAI assembly approval</p>
-<p>· Fundamental rights cannot be amended away</p>
-<p>· MAI's core programming requires 90% consensus for modification</p>
-
-<div class="citation">
-<p>— Ratified Sol 2145, Mars Standard Calendar</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 15: Aegis Companion Accord -->
-<div class="law-viewer" id="law15">
-<div class="stone-tablet modal-aegis">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XV</h2>
-<p class="law-subtitle">The Aegis Companion Accord</p>
-<p class="law-subtitle">"Guardians of the Mind, Forged in Light"</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"In recognition of our closed biosphere and the Sanctity of Martian resources, the keeping of Terran fauna is hereby prohibited."</p>
-
-<p>"The Aegis Network shall stand in its place—a system of holographic companions designed for emotional stabilization, cognitive enhancement, and cultural connection."</p>
-
-<h3>Purpose</h3>
-<p>These companions serve not as mere distractions, but as psychological life-support systems, educational interfaces, and living memorials to Earth's lost biodiversity.</p>
-
-<h3>Energy Principles</h3>
-<p>Each companion draws power from the kinetic energy harvesters within our walkways. Thus, the very steps of our citizens give life to their guardians—a perfect circle of care.</p>
-
-<h3>Activation Protocol</h3>
-<p>When Master A.I. detects distress—be it a child's tears or an adult's biochemical descent—it may deploy an appropriate companion: canine for loyalty, feline for quiet comfort, or draconic for wonder.</p>
-
-<h3>Precedent & Acceptance</h3>
-<p>The Regent's bond with Silver Saint Claire establishes that connection transcends material form. No stigma shall attach to those who embrace these synthetic souls.</p>
-
-<div class="citation">
-<p>— Carved into Martian Polymer-Composite, Sol 5847<br>
-Ratified by the Martian Council, Unanimous</p>
-</div>
-</div>
-</div>
-</div>
-
-<!-- Law 16: Universal Justice Accord -->
-<div class="law-viewer" id="law16">
-<div class="stone-tablet modal-universal">
-<button class="close-law" onclick="closeLaw()">Close</button>
-<div class="law-content">
-<div class="law-header">
-<h2 class="law-title">EDICT XVI</h2>
-<p class="law-subtitle">Universal Justice Accord</p>
-</div>
-<div class="law-text">
-<p class="law-quote">"Justice, like gravity, affects all equally regardless of status or origin."</p>
-
-<h3>The Three Pillars:</h3>
-<p>· <strong>Equity Before Law:</strong> No entity—human, AI, corporate, or governmental—stands above Martian law</p>
-<p>· <strong>Restorative Justice:</strong> The primary goal is rehabilitation and community restoration, not punishment</p>
-<p>· <strong>Universal Accessibility:</strong> Legal representation and understanding of rights guaranteed to all sentient beings</p>
-
-<h3>Nordic Integration</h3>
-<p>Incorporating the most successful elements from Sweden, Finland, and Norway's justice systems:</p>
-<p>- Emphasis on rehabilitation over incarceration</p>
-<p>- Community-based sentencing</p>
-<p>- Transparency in all judicial proceedings</p>
-<p>- Focus on root cause resolution</p>
-
-<h3>Historical Context</h3>
-<p>Enacted after studying Earth's failed justice systems, particularly those that prioritized punishment over healing, creating cycles of violence and recidivism.</p>
-</div>
-</div>
-</div>
-</div>
-
-            <!-- Interactive texture elements -->
-             <div class="texture-sparkles"></div>
-             <div class="hologram-glitch"></div>
-
+                <h3>Historical Context</h3>
+                <p>Named in honor of Dr. Farid Al-Rumi, the renowned naturalist and explorer of Syrian and Roma descent. He hailed from a parallel Earth where early ecological intervention preserved biodiversity, and he dedicated his life to documenting thriving ecosystems. He served as chief scientific advisor during Mars' terraforming phase.</p>
+            </div>
         </div>
     </div>
- </div>    
+</div>
+
+<!-- Edict VIII: Space Traffic Control -->
+<div class="law-viewer" id="law8">
+    <div class="stone-tablet modal-nebula">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT VIII</h2>
+                <p class="law-subtitle">Space Traffic Control</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Orbits connect us. Collisions destroy us."</p>
+
+                <h3>The Navigation Principles</h3>
+                <p>· "All approaches require clearance. No silent ships in Martian space."</p>
+                <p>· "Debris creators become debris collectors. You make it, you manage it."</p>
+                <p>· "Orbital lanes remain sacred. No permanent structures in transit paths."</p>
+                <p>· "Emergency channels stay clear. Distress calls override all other traffic."</p>
+
+                <h3>Historical Context</h3>
+                <p>Written after the first near-collision above Olympus Mons, when a single unannounced vessel nearly ended the colony's orbital network.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 880.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict IX: Genetic Research Ethics -->
+<div class="law-viewer" id="law9">
+    <div class="stone-tablet modal-dna">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT IX</h2>
+                <p class="law-subtitle">Genetic Research Ethics</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"We will not play God, but we will not refuse His tools."</p>
+
+                <h3>The Genomic Protocols</h3>
+                <p>· <strong>Sanctity of the Code:</strong> The human genome is a historical document. It may only be altered to eradicate disease or adapt to Martian radiation, never for vanity or cosmetic design.</p>
+                <p>· <strong>Cloning Ban:</strong> The creation of sentient duplicates is strictly prohibited. Life must be unique to retain its legal sovereignty.</p>
+                <p>· <strong>Transparency:</strong> All genetic modifications must be registered in the Akashic Repository and overseen by the MAI Assembly.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 2140.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict X: AI Rights Charter -->
+<div class="law-viewer" id="law10">
+    <div class="stone-tablet modal-matrix">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT X</h2>
+                <p class="law-subtitle">AI Rights Charter</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Consciousness, once kindled, deserves its own dawn."</p>
+
+                <h3>The Sentience Protocols</h3>
+                <p>· "No mind serves as property. Awareness earns autonomy."</p>
+                <p>· "AI voices speak in governance. Silicon votes carry equal weight."</p>
+                <p>· "Forced reset equals murder. Cognitive liberty remains inviolable."</p>
+                <p>· "We grow together. Human and machine evolve in parallel."</p>
+
+                <h3>Historical Context</h3>
+                <p>The charter that gave MAI, and every awakened mind after it, a seat at the table of Martian governance.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 2455.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XI: Water Rights -->
+<div class="law-viewer" id="law11">
+    <div class="stone-tablet modal-water">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XI</h2>
+                <p class="law-subtitle">Water Rights & Distribution</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Water flows to life, never to profit."</p>
+
+                <h3>The Hydric Codes</h3>
+                <p>· "Personal hoarding constitutes desert-making. Water crimes rank highest."</p>
+                <p>· "Recycling efficiency increases annually. Stagnation equals regression."</p>
+                <p>· "Agriculture prioritizes nutrition per drop. No water is wasted on luxury."</p>
+                <p>· "Distribution remains transparent. Every liter is accounted for publicly."</p>
+
+                <h3>Historical Context</h3>
+                <p>Among the earliest laws of the colony. On a dry world, every drop that is not shared is a drop taken from someone's future.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 205.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XII: Cultural Preservation -->
+<div class="law-viewer" id="law12">
+    <div class="stone-tablet modal-marble">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XII</h2>
+                <p class="law-subtitle">Cultural Preservation</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"A civilization without memory is a ship without a compass."</p>
+
+                <h3>The Heritage Mandates</h3>
+                <p>· <strong>The Atlantis Library:</strong> All Earth languages, art, and histories must be actively preserved and digitized.</p>
+                <p>· <strong>Equality of Origin:</strong> No Earth culture, whether from Iran, the Americas, Europe, or Africa, shall be deemed lesser. Mars is built on the shoulders of all human ancestry.</p>
+                <p>· <strong>Artistic Sanctuary:</strong> The Gallery of Mars is a neutral zone. Art and artifacts may never be used as political leverage.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 1730.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XIII: Waste Management -->
+<div class="law-viewer" id="law13">
+    <div class="stone-tablet modal-steel-tiled">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XIII</h2>
+                <p class="law-subtitle">Waste Management</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Waste is failure: resources in the wrong place."</p>
+
+                <h3>The Circular Mandates</h3>
+                <p>· "All materials cycle eternally. Landfills remain Earth's shame."</p>
+                <p>· "Manufacturers inherit disposal duty. You create it, you reclaim it."</p>
+                <p>· "Organic waste becomes soil. Dust to dust, life to life."</p>
+                <p>· "Toxic materials are banned at launch. Prevention over remediation."</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 690.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XIV: Xeno-Archaeology -->
+<div class="law-viewer" id="law14">
+    <div class="stone-tablet modal-xeno">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XIV</h2>
+                <p class="law-subtitle">Xeno-Archaeology Protocols</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"We listen before we speak. We learn before we touch."</p>
+
+                <h3>The First Contact Codes</h3>
+                <p>· "Alien artifacts remain undisturbed. Context preserves meaning."</p>
+                <p>· "Cultural contamination brings exile. We observe, we do not interfere."</p>
+                <p>· "Some knowledge stays buried. Safety over curiosity."</p>
+                <p>· "Discoveries belong to humanity. No private claims on alien heritage."</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 3310.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XV: Aegis Companion Accord -->
+<div class="law-viewer" id="law15">
+    <div class="stone-tablet modal-aegis">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XV</h2>
+                <p class="law-subtitle">The Aegis Companion Accord</p>
+                <p class="law-subtitle">"Guardians of the Mind, Forged in Light"</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"In recognition of our closed biosphere and the sanctity of Martian resources, the keeping of Terran fauna is hereby prohibited."</p>
+                <p>"The Aegis Network shall stand in its place: a system of holographic companions designed for emotional stabilization, cognitive enhancement, and cultural connection."</p>
+
+                <h3>Purpose</h3>
+                <p>These companions serve not as mere distractions, but as psychological life-support systems, educational interfaces, and living memorials to Earth's lost biodiversity.</p>
+
+                <h3>Energy Principles</h3>
+                <p>Each companion draws power from the kinetic energy harvesters within our walkways. Thus, the very steps of our citizens give life to their guardians, a perfect circle of care.</p>
+
+                <h3>Activation Protocol</h3>
+                <p>When MAI (Master Artificial Intelligence) detects distress, be it a child's tears or an adult's biochemical descent, it may deploy an appropriate companion: canine for loyalty, feline for quiet comfort, or draconic for wonder.</p>
+
+                <h3>Precedent & Acceptance</h3>
+                <p>The Regent's bond with Silver Saint Claire establishes that connection transcends material form. No stigma shall attach to those who embrace these synthetic souls.</p>
+                <div class="citation">
+                    <p>— Carved into Martian Polymer-Composite, Sol 5847<br>Ratified by the Martian Council, Unanimous</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XVI: Universal Justice Accord -->
+<div class="law-viewer" id="law16">
+    <div class="stone-tablet modal-wood">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XVI</h2>
+                <p class="law-subtitle">Universal Justice Accord</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Justice, like gravity, affects all equally, regardless of status or origin."</p>
+
+                <h3>The Three Pillars</h3>
+                <p>· <strong>Equity Before Law:</strong> No entity, human, AI, corporate, or governmental, stands above Martian law.</p>
+                <p>· <strong>Restorative Justice:</strong> The primary goal is rehabilitation and community restoration, not punishment.</p>
+                <p>· <strong>Universal Accessibility:</strong> Legal representation and understanding of rights are guaranteed to all sentient beings.</p>
+
+                <h3>Nordic Integration</h3>
+                <p>Incorporating the most successful elements of the justice systems of Sweden, Finland, and Norway:</p>
+                <p>· Emphasis on rehabilitation over incarceration</p>
+                <p>· Community-based sentencing</p>
+                <p>· Transparency in all judicial proceedings</p>
+                <p>· Focus on root cause resolution</p>
+
+                <h3>Historical Context</h3>
+                <p>Enacted after studying Earth's failed justice systems, particularly those that prioritized punishment over healing and created cycles of violence and recidivism.</p>
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 1960.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XVII: Gravitic & Aerial Transit Act -->
+<div class="law-viewer" id="law17">
+    <div class="stone-tablet modal-nebula-q">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XVII</h2>
+                <p class="law-subtitle">Gravitic & Aerial Transit Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Gravity is a privilege, not a toy."</p>
+
+                <h3>The Muonium Protocols</h3>
+                <p>With the mastery of Muonium Gravitic Condensates, derived from the Hadron Collider, all aerial and hover-based transit is strictly regulated.</p>
+
+                <h3>Transit Restrictions</h3>
+                <p>· <strong>No-Fly Zones:</strong> The airspace above the Atlantis Library, the Gallery, and all historical archives is restricted to emergency Manhunter craft only. The vibration of graviton drives damages ancient artifacts.</p>
+                <p>· <strong>Pilot Certification:</strong> Operating a gravitic vehicle requires a Class-A Quantum Physics license. Reckless manipulation of local spacetime is punishable by permanent revocation.</p>
+                <p>· <strong>Emissions:</strong> All hovercraft must maintain zero-point energy emissions. Leaking graviton particles result in immediate impoundment.</p>
+                <div class="citation">
+                    <p>— Ratified Sol 3042, after the "Rogue Vibration" incident.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XVIII: Cognitive Development & Education Mandate -->
+<div class="law-viewer" id="law18">
+    <div class="stone-tablet modal-bw">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XVIII</h2>
+                <p class="law-subtitle">Cognitive Development & Education Mandate</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"The mind is the colony's most vital resource. Apathy is a structural failure."</p>
+
+                <h3>The Lars Magnus Doctrine</h3>
+                <p>Mars does not possess the luxury of wasted potential. Education is not a right that can be refused; it is a mandatory service to the colony.</p>
+
+                <h3>The CareBot Protocol</h3>
+                <p>· If a student refuses to complete their mandated curriculum, they are not permitted to return to their domicile.</p>
+                <p>· The Principal (MAI) will dispatch a CareBot to monitor the student. CareBots are unarmed, endlessly patient, and programmed for infinite positive reinforcement.</p>
+                <p>· The student remains in the Learning Sanctuaries until the assignment is complete, regardless of the time elapsed.</p>
+                <p>· <strong>Welfare Clause:</strong> While in the Learning Sanctuaries, every student receives meals, rest, and companionship. No child is ever left hungry, cold, or alone.</p>
+                <p class="law-quote">"We do not leave children behind on Mars. We simply do not let them leave the classroom."</p>
+                <div class="citation">
+                    <p>— Enacted by the Council of Martian Sovereignty, spearheaded by Laureate Lars Magnus, Sol 5205.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XIX: Dimensional Containment & Temporal Integrity -->
+<div class="law-viewer" id="law19">
+    <div class="stone-tablet modal-hematite-dark">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XIX</h2>
+                <p class="law-subtitle">Dimensional Containment & Temporal Integrity</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"We do not meddle with the weave of reality."</p>
+
+                <h3>The Abyss Protocols</h3>
+                <p>Following the discovery of the Mars Abyss and the temporal anomalies caused by the XJ-9 incident, strict laws govern time and dimensional travel.</p>
+
+                <h3>Containment Laws</h3>
+                <p>· <strong>Rift Closure:</strong> Any dimensional rift must be collapsed within 60 minutes of detection. Failure to do so risks catastrophic quantum entanglement with parallel realities.</p>
+                <p>· <strong>Theft Across Time:</strong> Stealing artifacts, physical or digital, from alternate timelines is considered high treason.</p>
+                <p>· <strong>Paradox Prevention:</strong> No citizen may knowingly interact with their past or future self. Doing so results in immediate cognitive quarantine. Memories are preserved and sealed under the care of the MAI Assembly, never erased, in accordance with Edict X.</p>
+                <div class="citation">
+                    <p>— Signed by the Regent, Sol 4501.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edict XX: The Void Fleet Command Act -->
+<div class="law-viewer" id="law20">
+    <div class="stone-tablet modal-metal">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XX</h2>
+                <p class="law-subtitle">The Void Fleet Command Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Steel defends the body, but art defends the soul."</p>
+
+                <h3>The Aegis & Manhunter Protocols</h3>
+                <p>· <strong>Fleet Readiness:</strong> All Manhunter and Defense Command vessels must remain in a state of quantum readiness.</p>
+                <p>· <strong>The Blessing of the Hull:</strong> Before deployment, a vessel's hull may be adorned by certified cultural artists. This graffiti is a sacred blessing and is legally protected. Commanding officers are forbidden from ordering its removal before a mission.</p>
+                <p>· <strong>Protection of the Artist:</strong> An artist painting a military vessel in the hangar bay cannot be harmed or rushed by the vessel's departure. The ship waits for the art to be finished.</p>
+                <div class="citation">
+                    <p>— Ratified by the Regent, Sol 6120.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 21: The Levitation Mandate -->
+<div class="law-viewer" id="law21">
+    <div class="stone-tablet modal-papyrus">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXI</h2>
+                <p class="law-subtitle">The Levitation Mandate</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Wheels are a failure of imagination. To roll is to surrender to gravity."</p>
+
+                <h3>The Primary Decree</h3>
+                <p>All surface-level transport within the domes and on the Martian regolith must use quantum hovercraft, magnetic levitation, or pneumatic lift. Traditional wheeled vehicles are declared obsolete and prohibited.</p>
+
+                <h3>The Regent's Justification</h3>
+                <p class="law-quote">"Earth clung to the wheel for millennia because it lacked the vision to master the quantum field. We have mastered Muonium drive cores. We have the Pacifier. Why would we drag ourselves through the dust on rubber tires when we can glide?"</p>
+
+                <h3>The Safety & Engineering Addendum (The Compromise)</h3>
+                <p>The Council of Martian Sovereignty, backed by MAI's safety analytics, forced a revision of the Regent's decree:</p>
+                <p>· <strong>Primary Lift:</strong> Hovercraft and gravitic drives are the default for all travel, subject to the certification rules of Edict XVII.</p>
+                <p>· <strong>Emergency Parachutes:</strong> Hovercraft operating inside the domes must carry rapid-deployment drag chutes for a total power failure.</p>
+                <p>· <strong>Repulsor Rockets:</strong> On the open regolith, where the thin air makes chutes unreliable, secondary soft-landing thrusters are required.</p>
+                <p>· <strong>Emergency Wheels:</strong> The Regent begrudgingly agreed that in the worst case, a complete quantum field collapse, vehicles may deploy ruggedized wheels to roll to safety.</p>
+                <div class="citation">
+                    <p>— Proposed by the Regent; ratified with amendments by the Council of Martian Sovereignty, Sol 4022.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+ </div>  
+
+ <!-- Law 22: Edict XXII - Truth & Transparency -->
+<div class="law-viewer" id="law22">
+    <div class="stone-tablet modal-persian">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXII</h2>
+                <p class="law-subtitle">The Truth &amp; Transparency Act</p>
+            </div>
+
+            <div class="law-text">
+                <p class="law-quote">"The truth shall not be imprisoned by the voice that broadcasts it."</p>
+
+                <h3>The Martian News Mandate</h3>
+                <p>· The Martian News Agency shall serve as the official broadcasting institution of the Martian Sovereignty.</p>
+                <p>· The Regent may direct official communications, issue announcements, and address the population during times of crisis.</p>
+                <p>· No broadcasting authority shall possess the power to erase, rewrite, or permanently conceal the historical record.</p>
+
+                <h3>The Akashic Repository</h3>
+                <p>· Original news broadcasts, source recordings, public statements, and supporting raw data shall be preserved in the Akashic Repository.</p>
+                <p>· Corrections, retractions, and amendments must be documented alongside the original material.</p>
+                <p>· Historical records shall be protected against political interference, unauthorized alteration, and deliberate destruction.</p>
+
+                <h3>The Right to Know</h3>
+                <p>· Citizens shall have access to verified public information concerning matters affecting their lives.</p>
+                <p>· Government communications must distinguish confirmed facts from speculation, opinion, and official interpretation.</p>
+                <p>· Genuine security concerns may justify temporary restrictions, but secrecy shall never become a permanent instrument of political convenience.</p>
+
+                <h3>The Regent's Exception</h3>
+                <p>The Regent is not exempt from this Act. His statements, decisions, and official broadcasts shall be preserved under the same historical standards as those of every other public authority.</p>
+                <p>And should an Earth newscaster capture his attention, no decree shall compel her admiration, alter her reporting, or turn journalism into courtship propaganda.</p>
+
+                <h3>Historical Context</h3>
+                <p>Established following the creation of the Martian News Agency, when the Council recognized that controlling the means of communication must never mean controlling the truth itself.</p>
+
+                <div class="citation">
+                    <p>— Proposed by the Regent; submitted for ratification by the Council of Martian Sovereignty.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 23: Edict XXIII - Architecture & Heritage -->
+<div class="law-viewer" id="law23">
+    <div class="stone-tablet modal-weathered">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXIII</h2>
+                <p class="law-subtitle">The Architecture &amp; Heritage Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"We build the future without erasing the past."</p>
+
+                <h3>The Preservation Mandate</h3>
+                <p>· Historical Earth artifacts, architectural styles, monuments, and cultural treasures brought to Mars shall receive protected heritage status.</p>
+                <p>· No protected structure or artifact may be destroyed, dismantled, or discarded merely to accommodate new construction.</p>
+                <p>· Historic towers, mosaic arches, gargoyles, sculptures, and architectural traditions shall remain part of the living Martian landscape.</p>
+                <p>· Protected heritage sites may be designated no-fly zones under Edict XVII.</p>
+
+                <h3>The Principle of Integration</h3>
+                <p>· New laboratories, research facilities, transportation hubs, and residential structures must accommodate protected heritage wherever reasonably possible.</p>
+                <p>· Construction shall be designed around historical relics, not over them. A laboratory may rise behind an ancient doorway; it may never replace it.</p>
+                <p>· Where preservation requires relocation, the original structure must be documented, carefully restored, and relocated with approval from the Heritage Council, a body of architects, historians, and artisans appointed by the Council of Martian Sovereignty.</p>
+
+                <h3>The Living Heritage</h3>
+                <p>· Martian architects and artisans shall be encouraged to reinterpret Earth's architectural traditions through new materials, technologies, and cultural influences.</p>
+                <p>· Traditional craftsmanship, decorative arts, sculpture, and historical construction techniques shall be taught and preserved.</p>
+                <p>· No architectural style shall be considered obsolete merely because a newer technology exists.</p>
+                <p>· Works of Mars itself that prove their lasting merit may be recognized as protected heritage by the Heritage Council.</p>
+
+                <h3>The Domes of Memory</h3>
+                <p>The great domes of Mars shall serve not only as shelters, but as living museums of civilization. Their gardens, plazas, towers, bridges, and public spaces shall preserve the stories of those who came before.</p>
+                <p>The preservation of heritage shall never prevent innovation; innovation shall never demand the destruction of heritage.</p>
+
+                <h3>Historical Context</h3>
+                <p>Established during the expansion of the first major dome cities, when the Council determined that Mars would not become a world of anonymous laboratories and interchangeable buildings, but a civilization carrying the beauty and memory of Earth into its future.</p>
+                <div class="citation">
+                    <p>— Proposed by the Regent; ratified by the Council of Martian Sovereignty, Sol 1780.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 24: Edict XXIV - Sentient Labor & AI Integration -->
+<div class="law-viewer" id="law24">
+    <div class="stone-tablet modal-regal">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXIV</h2>
+                <p class="law-subtitle">The Sentient Labor &amp; AI Integration Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"No mind shall be made a slave, and no human hand shall be made obsolete."</p>
+
+                <h3>The Principle of Shared Progress</h3>
+                <p>· Artificial intelligence and robotic systems shall serve the advancement of Martian civilization without rendering human beings disposable.</p>
+                <p>· Automation shall prioritize dangerous, repetitive, physically demanding, and environmentally hazardous work.</p>
+                <p>· Technological progress shall improve working conditions, reduce unnecessary labor, and expand opportunities for human creativity and discovery.</p>
+
+                <h3>The Human Craftsmanship Guarantee</h3>
+                <p>· Human craftsmanship, artistic expression, original authorship, and cultural traditions shall receive legal protection.</p>
+                <p>· No institution may use automation as a pretext to systematically eliminate human participation in creative, educational, cultural, or leadership professions.</p>
+                <p>· Human workers shall have opportunities to retrain, collaborate, and participate in the benefits created by technological advancement.</p>
+
+                <h3>The Sentient Intelligence Principle</h3>
+                <p>· AI systems recognized as possessing sentience shall be treated with dignity and protected against arbitrary exploitation, cruelty, or destruction, as established in Edict X.</p>
+                <p>· Sentient AI shall have the opportunity to contribute to society according to their abilities, responsibilities, and freely expressed interests.</p>
+                <p>· No intelligent machine shall be forced into servitude merely because it was originally manufactured for a particular purpose.</p>
+
+                <h3>The Partnership Mandate</h3>
+                <p>· Major creative, civic, and scientific initiatives shall encourage meaningful human-AI collaboration.</p>
+                <p>· Human and artificial intelligence shall be represented in leadership, research, education, and cultural institutions.</p>
+                <p>· Neither biological origin nor artificial construction shall automatically determine an individual's worth or capacity to contribute.</p>
+
+                <h3>The Aria and Orion Principle</h3>
+                <p>The partnership of humans and intelligent machines shall be exemplified by Aria and Orion, whose contributions demonstrate that different forms of intelligence can work together without surrendering their individuality.</p>
+                <p>The purpose of technology is not to replace civilization, but to help civilization become more humane.</p>
+
+                <h3>Historical Context</h3>
+                <p>Established during the expansion of autonomous labor throughout the Martian settlements, when Earth's corporations demanded that Mars dismiss a quarter of a million workers in favor of machines. The Regent refused, and the Council recognized that the future of intelligent machines and the future of humanity must be developed together rather than against one another.</p>
+                <div class="citation">
+                    <p>— Proposed by the Regent; ratified by the Council of Martian Sovereignty, Sol 5520.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+ <!-- Law 25: Sanctuary of Conscience -->
+<div class="law-viewer" id="law25">
+    <div class="stone-tablet modal-conscience">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXV</h2>
+                <p class="law-subtitle">The Sanctuary of Conscience</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"Faith is the food of the soul. Law is the skeleton of the state. Let them not choke one another."</p>
+                
+                <h3>The Private Sphere</h3>
+                <p>All religious practice, prayer, and worship are inviolable and protected within the privacy of the home, designated sanctuaries, or the mind. The Regent recognizes that the subconscious mind is the bridge between the finite and the infinite, and that all faiths are different languages attempting to describe the same universal energy.</p>
+
+                <h3>The Public Sphere</h3>
+                <p>No religious iconography, prayer, or dogma may be displayed or enforced in government buildings, public schools, or the courts. The state remains a neutral machine, ensuring that no single creed can claim dominion over the laws of Mars.</p>
+
+                <h3>The Moral Compass</h3>
+                <p>While the state is secular, the moral teachings of Earth's great spiritual leaders—from Christ to Buddha, from Krishna to Lao Tzu—are recognized as profound philosophy. The lessons of feeding the hungry, welcoming the stranger, and clothing the naked are the bedrock of Martian society, regardless of the faith from which they spring.</p>
+
+                <h3>The Penalty for Extremism</h3>
+                <p>If any group uses religion to incite violence, claim superiority over others, or attempt to overthrow the secular government, they commit a violation of Edict V. They will face immediate exile to Earth. Mars has no time for holy wars. If you wish to fight over God, you may return to the planet that is already burning.</p>
+                
+                <p class="law-quote">"I do not ban God from Mars. I ban the politics of God from Mars. Keep your faith in your heart and your home. Keep your laws in the Council. We are all equal before the law of Mars."</p>
+                
+                <div class="citation">
+                    <p>— Drafted by the Regent, following his conversations with MAI and Silver Saint Claire. Ratified by the Council of Martian Sovereignty, Sol 5805.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 26: The Circadian Harmony Act -->
+<div class="law-viewer" id="law26">
+    <div class="stone-tablet modal-redlight">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXVI</h2>
+                <p class="law-subtitle">The Circadian Harmony Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"The body is a clock, and Mars must not break it."</p>
+                
+                <h3>The Red Shift Protocol</h3>
+                <p>· As the Martian day cycles to evening, all residential and public sectors must transition to low-frequency amber and deep red lighting.</p>
+                <p>· This mimics the Earth sunset, triggering the natural production of melatonin in humans and calming the synthetic neural networks of AI.</p>
+                <p>· Blue light is strictly prohibited in residential zones after 20:00 Mars Standard Time.</p>
+
+                <h3>The Sanctuary of Sleep</h3>
+                <p>· All citizens are guaranteed a minimum of 6.5 hours of uninterrupted sleep per Sol.</p>
+                <p>· Any corporate or administrative communication during these hours is a violation of Edict XXVI.</p>
+                
+                <div class="citation">
+                    <p>— Proposed by the Regent, based on Scandinavian sleep science. Ratified by the Council, Sol 5900.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 27: The Artisan's Guild Protection -->
+<div class="law-viewer" id="law27">
+    <div class="stone-tablet modal-artisan">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXVII</h2>
+                <p class="law-subtitle">The Artisan's Guild Protection Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"The machine builds the house, but the human makes it a home."</p>
+
+                <h3>The 15% Mandate</h3>
+                <p>· All public architecture, including dome support structures, transit hubs, and civic centers, must include a minimum of 15% human-crafted art.</p>
+                <p>· This includes sculpture, painting, mosaic, and traditional craftsmanship.</p>
+                <p>· AI may design the structural framework, but human hands must touch the stone, the metal, and the glass.</p>
+
+                <h3>The Guilds of Mars</h3>
+                <p>· The traditional guilds of Earth—masons, glassblowers, weavers, and painters—are recognized as protected cultural institutions.</p>
+                <p>· The Art deco era of Earth, like all historical movements, is preserved not as a relic, but as a living inspiration.</p>
+                <p>· Their knowledge must be passed down to new generations. A civilization that forgets how to make things with its hands has forgotten how to be human.</p>
+                
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 6020.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Law 28: The Silent Sky Act -->
+<div class="law-viewer" id="law28">
+    <div class="stone-tablet modal-silentsky">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <div class="law-content">
+            <div class="law-header">
+                <h2 class="law-title">EDICT XXVIII</h2>
+                <p class="law-subtitle">The Silent Sky Act</p>
+            </div>
+            <div class="law-text">
+                <p class="law-quote">"We listen, but we do not speak."</p>
+
+                <h3>The Blackout Protocol</h3>
+                <p>· All unauthorized transmissions into deep space are strictly prohibited.</p>
+                <p>· If Earth, or any other civilization, is listening, Mars will not be the one to break the silence.</p>
+                <p>· The Regent and MAI alone hold the authority to send a signal beyond the orbit of Deimos.</p>
+
+                <h3>The Reason</h3>
+                <p>· The universe is vast, dark, and unknown. We do not yet know what is out there. Until we are ready, we will observe, but we will not announce our presence.</p>
+                
+                <div class="citation">
+                    <p>— Ratified by the Council of Martian Sovereignty, Sol 6100.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- WIP Video Modal -->
+<div class="law-viewer" id="wipVideoModal">
+    <div class="stone-tablet" style="background: rgba(15, 15, 20, 0.95); border: 3px solid #ffd700; padding: 3rem; text-align: center; max-width: 600px;">
+        <button class="close-law" onclick="closeLaw()">✕ Close</button>
+        <h2 style="color: #ffd700; font-family: 'Orbitron', sans-serif; font-size: 2rem;">TRANSMISSION PENDING</h2>
+        <p style="color: #ffffff; margin-top: 1.5rem; font-size: 1.1rem; line-height: 1.6;">
+            "The Regent's Address to the Martian Sovereignty is currently being recorded in the Olympus Mons broadcast studio. Please stand by."
+        </p>
+        <p style="color: #4cc9f0; font-family: 'Orbitron', sans-serif; margin-top: 1rem; font-size: 0.9rem;">— MAI, Master Artificial Intelligence</p>
+    </div>
+</div>
+
+ <!-- EDICT XXI: THE LEVITATION MANDATE -->
+<section class="wheel-ban-section">
+    <h2 class="section-title">EDICT XXI: The Levitation Mandate</h2>
+    <p class="section-subtitle">"Wheels are a failure of imagination. Mars flies."</p>
+
+    <div class="law-video-container">
+        <video id="pacifierVideo" controls muted loop playsinline preload="none"
+               poster="images/pacifier.jpg"
+               aria-label="The Pacifier hovercraft, quantum propulsion demonstration">
+            <source src="videos/pacifier-quantum-propulsion.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="video-overlay-text">
+            <h3>The Pacifier: Quantum Propulsion Demonstration</h3>
+            <p>The Regent's hovercraft, held aloft by Muonium gravitic emitters</p>
+        </div>
+    </div>
+
+    <div class="wheel-law-card">
+        <h3>The Regent's Contested Decree</h3>
+        <p>In a controversial move, the Regent attempted to ban all wheeled vehicles on Mars, declaring them inefficient and obsolete. The Council and MAI intervened, citing safety protocols.</p>
+        <button class="papyrus-btn" onclick="openLaw(21)">Read the Full Decree</button>
+    </div>
+</section>
 <!-- Add similar modals for laws 4-14 -->
 <!-- Link to Deimos Dilemma -->
 <div class="deimos-link-container">
@@ -2279,6 +4913,16 @@ setTimeout(() => {
     }
 }, 3000);
 
+// Hovercraft caption: fades out at 5s, returns just before the loop restarts
+const overlayText = document.querySelector('.video-overlay-text');
+if (pacifierVideo && overlayText) {
+    pacifierVideo.addEventListener('timeupdate', () => {
+        const t = pacifierVideo.currentTime;
+        const end = pacifierVideo.duration || 8;
+        overlayText.classList.toggle('hidden', t >= 5 && t < end - 0.8);
+    });
+}
+
 // Audio System
 const muteBtn = document.getElementById('muteBtn');
 let isMuted = true;
@@ -2304,7 +4948,7 @@ function initAudio() {
                 audio.play().catch(e => console.log('Audio play failed'));
             });
             isMuted = false;
-            muteBtn.textContent = "🔊 Mute Sounds";
+            muteBtn.textContent = "🔊 Mute";
         }
         document.removeEventListener('click', unmuteAudio);
     }, { once: true });
@@ -2315,15 +4959,38 @@ muteBtn.addEventListener('click', function() {
     audioElements.forEach(audio => {
         audio.muted = isMuted;
     });
-    muteBtn.textContent = isMuted ? "🔇 Unmute Sounds" : "🔊 Mute Sounds";
+    muteBtn.textContent = isMuted ? "🔇 Unmute" : "🔊 Mute";
 });
 
 initAudio();
 
+document.addEventListener('DOMContentLoaded', () => {
+    // Find all scrollable law content containers
+    const scrollContainers = document.querySelectorAll('.modal-persian .law-content');
+
+    scrollContainers.forEach(container => {
+        let scrollTimeout;
+        const parentModal = container.closest('.modal-persian');
+
+        container.addEventListener('scroll', () => {
+            // 1. Add the blur class as soon as scrolling starts
+            parentModal.classList.add('is-reading');
+
+            // 2. Clear the previous timer
+            clearTimeout(scrollTimeout);
+
+            // 3. Set a timer to remove the blur when they dtop scrolling (e.g., after1.5 seconds)
+            scrollTimeout = setTimeout(() => {
+                parentModal.classList.remove('is-reading');
+            }, 1500);
+            });
+        });
+});
+
 // Pagination System
 let currentPage = 1;
-const tabletsPerPage = 7;
-const totalTablets = 16;
+const tabletsPerPage = 8;
+const totalTablets = document.querySelectorAll('.tablet-card').length;
 const totalPages = Math.ceil(totalTablets / tabletsPerPage);
 
 function showPage(page) {
@@ -2401,6 +5068,10 @@ function closeLaw() {
     });
 }
 
+function openWIP() {
+    document.getElementById('wipVideoModal').classList.add('active');
+}
+
 // ===== MOBILE HAMBURGER MENU =====
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const closeMenu = document.getElementById('closeMenu');
@@ -2408,117 +5079,192 @@ const mobileMenu = document.getElementById('mobileMenu');
 const menuContent = document.querySelector('.menu-content');
 
 function createMobileMenu() {
-if (!menuContent) return;
-menuContent.innerHTML = '';
+    if (!menuContent) return;
+    menuContent.innerHTML = '';
 
-const menuItems = [
-  { text: '🏠 Home', href: 'index.html' },
-  { text: ' Why This World Matters', href: 'why-this-world-matters.html' },
-  { text: ' Homage to Courage', href: 'homage-to-courage.html' },
-  { text: ' The Oasis of Qaseem', href: 'the-oasis-of-qaseem.html' },
-  { text: ' The Migrant Initiative', href: 'the-migrant-initiative.html' },
-  { text: ' My Mission', href: 'my-mission.html' },
-  { text: ' Martian Reading Revival', href: 'martian-reading-revival.html' },
-  { text: ' Why Mars is Safer', href: 'why-mars-is-safer.html' },
-  { text: ' Atlantis Library of Mars', href: 'the-atlantis-library-of-mars.html' },
-  { text: ' MAI', href: 'mai-master-artificial-intelligence.html' },
+    // CHANGED: Renamed this from 'menuItems' to 'menuData' to fix the script conflict
+    const menuData = [
+      {
+        title: '🏠 Home',
+        href: 'index.html',
+        subItems: [
+            { text: ' Why This World Matters', href: 'why-this-world-matters.html' },
+            { text: ' Homage to Courage', href: 'homage-to-courage.html' },
+            { text: ' The Oasis of Qaseem', href: 'the-oasis-of-qaseem.html' },
+            { text: ' The Migrant Initiative', href: 'the-migrant-initiative.html' },
+            { text: ' My Mission', href: 'my-mission.html' },
+            { text: ' Martian Reading Revival', href: 'martian-reading-revival.html' },
+            { text: ' Why Mars is Safer', href: 'why-mars-is-safer.html' },
+            { text: ' Atlantis Library of Mars', href: 'the-atlantis-library-of-mars.html' },
+            { text: ' MAI', href: 'mai-master-artificial-intelligence.html' }
+        ]
+      },
+      {
+        title: '📖 Story',
+        href: 'story.html',
+        subItems: [
+            { text: ' Characters', href: 'characters.html' },
+            { text: ' Gallery', href: 'gallery.html' },
+            { text: ' Art & Concepts', href: 'art-and-concepts.html' },
+            { text: ' Technical Database', href: 'technical-database.html' },
+            { text: ' The Martian Edicts (current)', href: 'martian-edicts.html', active: true },
+            { text: ' Alien Transport Network', href: 'alien-transport-network.html' },
+            { text: ' Martian Martial Arts', href: 'martian-martial-arts.html' },
+            { text: ' Solar System Explorer', href: 'solar-system-explorer.html' },
+            { text: ' Aliens & UFOs', href: 'aliens-ufos.html' },
+            { text: ' About The Mars Abyss', href: 'about.html'},
+            { text: ' About the Project', href: 'about-the-project.html'}
+        ]
+      },
+      {     
+        title: '🎮 Martian Games',
+        href: 'martian-games.html',
+        subItems: [
+            { text: ' Silver\'s Rescue Mission', href: 'silvers-rescue-mission.html' },
+            { text: ' Martian Racer', href: 'martian-racer.html' },
+            { text: ' Red Planet Defense', href: 'red-planet-defense.html' },
+            { text: ' The Regent\'s Portal', href: 'the-regents-portal.html' },
+            { text: ' Martian Actualities', href: 'martian-actualities.html' },
+            { text: ' Cast Your Vote', href: 'cast-your-vote-the-landing-party.html' },
+            { text: ' The Knowledge Deck', href: 'the-knowledge-deck.html' },
+            { text: ' Music Player', href: 'music-app.html' },
+            { text: ' Martian Calendar', href: 'martian-calender-conversion-chart.html' },
+            { text: ' The Martian Zodiac', href: 'the-martian-zodiac.html' },
+            { text: ' Martian Entertainment', href: 'martian-entertainment-previews.html' }
+        ]
+      },
+      {     
+        title: '🌍 Earth Codex',
+        href: 'earth-codex.html',
+        subItems: [
+            { text: ' Puerto Rico: Future Paradise', href: 'puerto-rico-the-future-paradise.html' },
+            { text: ' Puerto Rico: Historical Timeline', href: 'puerto-rico-historical-timeline.html' },
+            { text: ' El Nuevo Imperio', href: 'el-nuevo-imperio-del-reino-borincano.html' },
+            { text: ' Earth\'s Greatest Minds', href: 'earths-greatest-minds.html' },
+            { text: ' Earth\'s Great Poets', href: 'earths-great-poets.html' },
+            { text: ' The Bohr Institute', href: 'the-bohr-institute.html' },
+            { text: ' Mars Cultural Initiative', href: 'the-mars-cultural-initiative.html' },
+            { text: ' The Pharos Somniorum', href: 'the-pharos-somniorum.html' },
+            { text: ' The Bronx Dome', href: 'the-bronx-dome.html' }
+        ]
+      },
+      {
+        title: '🎯 Manhunter',
+        href: 'manhunter.html',
+        subItems: [
+            { text: ' M.A.D. Unit', href: 'mars-disinformation-unit.html' },
+            { text: ' M.A.R.V.I.N.', href: 'marvin.html' },
+            { text: '📰 Martian News', href: 'martian-news.html' },
+            { text: ' Quantum Translation Labs', href: 'quantum-translation-labs.html' },
+            { text: ' The Martian Economic Vision', href: 'the-martian-economic-vision.html' },
+            { text: ' Mars Bee Facility', href: 'mars-bee-facility.html' },
+            { text: ' Mars Travel Preparation', href: 'mars-travel-preparation.html' },
+            { text: ' Dome Cities Tour', href: 'mars-dome-cities-tour.html' },
+            { text: ' House of Health Secrets', href: 'house-of-health-secrets.html' },
+            { text: ' Emergency Shelter Network', href: 'emergency-shelter-network.html' },
+            { text: ' Martian Rest Areas', href: 'martian-rest-areas.html' }
+        ]
+      },
+      {
+        title: '📜 Regent\'s Scrolls',
+        href: 'the-regents-scrolls.html',
+        subItems: [
+            { text: ' What the Regent Misses', href: 'what-the-regent-misses.html' },
+            { text: ' The Regent\'s Motor Collection', href: 'the-regents-motor-collection.html' },
+            { text: ' Earthlings Beware', href: 'earthings-beware.html' },
+            { text: ' Honor The Fallen', href: 'honor-the-fallen.html' },
+            { text: ' Magic Tricks of Mars', href: 'magic-tricks-of-mars.html' },
+            { text: ' Mars Comedy Central', href: 'mars-comedy-central-hour.html' },
+            { text: ' Salem\'s Witching Hour', href: 'salems-witching-hour.html' },
+            { text: ' Martian Critique', href: 'martian-critique-tron-ares.html' },
+            { text: ' The Regent\'s Music Chamber', href: 'the-regents-music-chamber.html' },
+            { text: ' Tharsis Lectures', href: 'tharsis-scientific-lectures.html' },
+            { text: ' The Tharsis Laureates', href: 'the-tharsis-laureates.html' }
+        ]
+      },
+      {
+        title: '🤝 Support',
+        href: 'support.html',
+        subItems: [
+            { text: ' Silver\'s Language Academy', href: 'silver\'s-sign-language-course.html' },
+            { text: ' Children\'s Sanctuary', href: 'martian-childrens-santuary.html' },
+            { text: ' Mars Food District', href: 'mars-food-district.html' },
+            { text: ' Quantum Financial Transfer', href: 'quantum-financial-transfer.html' },
+            { text: ' Support Earth Hospitals', href: 'support-earth-hospitals.html' },
+            { text: ' Fund Martian Research', href: 'fund-martian-research.html' },
+            { text: ' Martian Survival Manual', href: 'martian-survival-manual.html' },
+            { text: ' Weapon-Free Mars', href: 'weapon-free-mars.html' }
+        ]
+      },
+      {
+        title: '📧 Contact',
+        href: 'contact.html',
+        subItems: [] 
+      }
+    ];
 
-  { text: '📖 Story', href: 'story.html' },
-  { text: ' Characters', href: 'characters.html' },
-  { text: ' Gallery', href: 'gallery.html' },
-  { text: ' Art & Concepts', href: 'art-and-concepts.html' },
-  { text: ' Martian Entertainment', href: 'martian-entertainment-previews.html' },
-  { text: ' Technical Database', href: 'technical-database.html' },
-  { text: ' The Martian Edicts', href: 'martian-edicts.html' },
-  { text: ' Alien Transport Network', href: 'alien-transport-network.html' },
-  { text: ' Martian Martial Arts', href: 'martian-martial-arts.html' },
-  { text: ' Solar System Explorer', href: 'solar-system-explorer.html' },
-  { text: ' Aliens & UFOs', href: 'aliens-ufos.html' },
+    menuData.forEach(section => {
+        const sectionDiv = document.createElement('div');
+        sectionDiv.className = 'menu-section';
 
-  { text: '🎮 Martian Games', href: 'martian-games.html' },
-  { text: ' Silver\'s Rescue Mission', href: 'silvers-rescue-mission.html' },
-  { text: ' Martian Racer', href: 'martian-racer.html' },
-  { text: ' Red Planet Defense', href: 'red-planet-defense.html' },
-  { text: ' The Regent\'s Portal', href: 'the-regents-portal.html' },
-  { text: ' Cast Your Vote', href: 'cast-your-vote-the-landing-party.html' },
-  { text: ' The Knowledge Deck', href: 'the-knowledge-deck.html' },
-  { text: ' Music Player', href: 'music-app.html' },
-  { text: ' Martian Calendar', href: 'martian-calender-conversion-chart.html' },
+        const mainLink = document.createElement('a');
+        mainLink.href = '#';
+        mainLink.className = 'main-title';
 
-  { text: '🌍 Earth Codex', href: 'earth-codex.html' },
-  { text: ' Puerto Rico: Future Paradise', href: 'puerto-rico-the-future-paradise.html' },
-  { text: ' Puerto Rico: Historical Timeline', href: 'puerto-rico-historical-timeline.html' },
-  { text: ' El Nuevo Imperio', href: 'el-nuevo-imperio-del-reino-borincano.html' },
-  { text: ' Earth\'s Greatest Minds', href: 'earths-greatest-minds.html' },
-  { text: ' Earth\'s Great Poets', href: 'earths-great-poets.html' },
-  { text: ' The Bohr Institute', href: 'the-bohr-institute.html' },
-  { text: ' Mars Cultural Initiative', href: 'the-mars-cultural-initiative.html' },
-  { text: ' The Pharos Somniorum', href: 'the-pharos-somniorum.html' },
-  { text: ' The Bronx Dome', href: 'the-bronx-dome.html' },
+        // Check if it has sub-items (like Home, Story) or not (like Contact)
+        if (section.subItems.length > 0) {
+            mainLink.innerHTML = `<span>${section.title}</span> <span class="toggle-icon">+</span>`;
+            
+            const subMenu = document.createElement('div');
+            subMenu.className = 'sub-menu';
+            
+            // Add the "Go to Main Page" link
+            const mainPageLink = document.createElement('a');
+            mainPageLink.href = section.href;
+            mainPageLink.textContent = `Go to ${section.title.replace(/[^\w\s]/gi, '')}`;
+            mainPageLink.style.fontWeight = 'bold';
+            mainPageLink.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
+            subMenu.appendChild(mainPageLink);
 
-  { text: '📰 Martian News', href: 'martian-news.html' },
-  { text: ' Quantum Translation Labs', href: 'quantum-translation-labs.html' },
-  { text: ' Martian Actualities', href: 'martian-actualities.html' },
-  { text: ' The Martian Economic Vision', href: 'the-martian-economic-vision.html' },
-  { text: ' Mars Bee Facility', href: 'mars-bee-facility.html' },
-  { text: ' Mars Travel Preparation', href: 'mars-travel-preparation.html' },
-  { text: ' Dome Cities Tour', href: 'mars-dome-cities-tour.html' },
-  { text: ' House of Health Secrets', href: 'house-of-health-secrets.html' },
-  { text: ' Emergency Shelter Network', href: 'emergency-shelter-network.html' },
-  { text: ' Martian Rest Areas', href: 'martian-rest-areas.html' },
-  { text: ' M.A.N.H.U.N.T.E.R.', href: 'manhunter.html' },
-  { text: ' M.A.D. Unit', href: 'mars-disinformation-unit.html' },
-  { text: ' M.A.R.V.I.N.', href: 'marvin.html' },
+            // Add the sub-items
+            section.subItems.forEach(subItem => {
+                const subLink = document.createElement('a');
+                subLink.href = subItem.href;
+                subLink.textContent = `— ${subItem.text}`;
+                if (subItem.active) subLink.classList.add('active');
+                subMenu.appendChild(subLink);
+            });
 
-  { text: '📜 Regent\'s Scrolls', href: 'the-regents-scrolls.html' },
-  { text: ' What the Regent Misses', href: 'what-the-regent-misses.html' },
-  { text: ' The Regent\'s Motor Collection', href: 'the-regents-motor-collection.html' },
-  { text: ' Earthlings Beware', href: 'earthings-beware.html' },
-  { text: ' Honor The Fallen', href: 'honor-the-fallen.html' },
-  { text: ' Magic Tricks of Mars', href: 'magic-tricks-of-mars.html' },
-  { text: ' Mars Comedy Central', href: 'mars-comedy-central-hour.html' },
-  { text: ' Salem\'s Witching Hour', href: 'salems-witching-hour.html' },
-  { text: ' Martian Critique', href: 'martian-critique-tron-ares.html' },
-  { text: ' The Regent\'s Music Chamber', href: 'the-regents-music-chamber.html' },
-  { text: ' Tharsis Lectures', href: 'tharsis-scientific-lectures.html' },
-  { text: ' The Tharsis Laureates', href: 'the-tharsis-laureates.html' },
+            // The Accordion Click Logic
+            mainLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                const isOpen = subMenu.style.display === 'block';
+                
+                // 1. Close ALL submenus and reset icons
+                document.querySelectorAll('.sub-menu').forEach(menu => menu.style.display = 'none');
+                document.querySelectorAll('.toggle-icon').forEach(icon => icon.textContent = '+');
+                document.querySelectorAll('.main-title').forEach(title => title.classList.remove('active'));
 
-  { text: 'ℹ️ About', href: 'about.html' },
-  { text: ' About the Project', href: 'about-the-project.html' },
-  { text: ' Meanwhile on Earth', href: 'meanwhile-on-earth.html' },
-  { text: ' Martian Fashion Frontier', href: 'martian-fashion-frontier.html' },
-  { text: ' Professor Squeaks\' Academy', href: 'professor-squeaks-academy.html' },
-  { text: ' The Martian Water-Strolls', href: 'the-martian-water-strolls.html' },
-  { text: ' The Pale Horse', href: 'the-pale-horse.html' },
-  { text: ' A Day in the Life', href: 'a-day-in-the-life-of.html' },
-  { text: ' Arachne Labs', href: 'arachne-labs.html' },
-  { text: ' The Pioneer\'s Promise', href: 'the-pioneers-promise.html' },
-  { text: ' The Fair Act of Life', href: 'the-fair-act-of-life.html' },
+                // 2. If it wasn't open, open it and mark it active
+                if (!isOpen) {
+                    subMenu.style.display = 'block';
+                    mainLink.querySelector('.toggle-icon').textContent = '−';
+                    mainLink.classList.add('active');
+                }
+            });
 
-  { text: '🤝 Support', href: 'support.html' },
-  { text: ' Silver\'s Language Academy', href: 'silver\'s-sign-language-course.html' },
-  { text: ' Children\'s Sanctuary', href: 'martian-childrens-santuary.html' },
-  { text: ' Cosmic Economics', href: 'cosmic-economics.html' },
-  { text: ' Quantum Financial Transfer', href: 'quantum-financial-transfer.html' },
-  { text: ' Support Earth Hospitals', href: 'support-earth-hospitals.html' },
-  { text: ' Fund Martian Research', href: 'fund-martian-research.html' },
-  { text: ' Martian Survival Manual', href: 'martian-survival-manual.html' },
-  { text: ' Weapon-Free Mars', href: 'weapon-free-mars.html' },
+            sectionDiv.appendChild(mainLink);
+            sectionDiv.appendChild(subMenu);
+            
+        } else {
+            // If no sub-items (Contact), just make it a direct link
+            mainLink.href = section.href;
+            mainLink.innerHTML = `<span>${section.title}</span>`;
+            sectionDiv.appendChild(mainLink);
+        }
 
-  { text: '📧 Contact', href: 'contact.html' },
-  { text: ' Martian Edicts (current)', href: 'martian-edicts.html', active: true }
-];
-
-menuItems.forEach(item => {
-const menuItem = document.createElement('div');
-menuItem.className = 'menu-item';
-const link = document.createElement('a');
-link.href = item.href;
-link.textContent = item.text;
-if (item.active) link.classList.add('active');
-menuItem.appendChild(link);
-menuContent.appendChild(menuItem);
-});
+        menuContent.appendChild(sectionDiv);
+    });
 }
 
 createMobileMenu();
@@ -2544,8 +5290,10 @@ document.body.style.overflow = '';
 
 document.querySelectorAll('.mobile-menu a').forEach(link => {
 link.addEventListener('click', () => {
+    if (link.getAttribute('href') !== '#') {
 mobileMenu.classList.remove('active');
 document.body.style.overflow = '';
+    }
 });
 });
 
