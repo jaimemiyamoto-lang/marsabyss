@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emotional Resonance | The Mars Abyss</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+html { background: #080706; }
+body { margin: 0; font-family: 'Cinzel', Georgia, serif; color: #2c1810; }
+
+.parchment {
+    max-width: 900px;
+    margin: 80px auto;
+    background: linear-gradient(rgba(20, 5, 5, 0.4), rgba(20, 5, 5, 0.4)),
+                url('images/stockcake-rose-marble-elegance-3479006.jpg') center / cover fixed no-repeat;
+    background-color: #e8d5d5; /* Red/pink tint to match the train */
+    background-blend-mode: multiply;
+    border: 4px solid #b53a3a; /* Deep red border */
+    border-radius: 12px;
+    padding: 60px 80px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+}
+
+.back-btn {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #fff;
+    background: rgba(20, 10, 10, 0.8);
+    padding: 8px 16px;
+    border-radius: 20px;
+    text-decoration: none;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    border: 1px solid #b53a3a;
+}
+.back-btn:hover { background: #b53a3a; color: #fff; }
+
+h1 { text-align: center; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; color: #fff; text-shadow: 2px 2px 10px #b53a3a; }
+h2 { font-family: 'Cinzel', serif; color: #ffd700; text-shadow: 1px 1px 3px #000; margin-top: 30px; }
+p { font-size: 1.1rem; line-height: 1.8; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
+
+.video-container {
+    width: 100%;
+    max-width: 800px;
+    margin: 30px auto;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 3px solid #b53a3a;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    background: #000;
+    aspect-ratio: 16 / 9; 
+}
+.video-container video { 
+    width: 100%; 
+    height: 100%; 
+    display: block; 
+    object-fit: cover; 
+}
+
+/* HAMBURGER MENU (Fixed 3 lines) */
+.mobile-nav { display: block; position: fixed; top: 15px; left: 15px; z-index: 1002; }
+.hamburger-btn {
+    background: rgba(15, 5, 5, 0.85); border: 2px solid #b53a3a;
+    border-radius: 8px; width: 50px; height: 50px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(5px);
+    animation: plasmaPulse 3s infinite ease-in-out;
+}
+.hamburger-btn span {
+    display: block; width: 25px; height: 2px;
+    background: #b53a3a; margin: 3px 0;
+    transition: all 0.3s ease; box-shadow: 0 0 8px rgba(181, 58, 58, 0.8);
+}
+.hamburger-btn:hover { background: #b53a3a; transform: scale(1.08); }
+.hamburger-btn:hover span { background: #fff; box-shadow: none; }
+
+@keyframes plasmaPulse {
+    0% { box-shadow: 0 0 5px #b53a3a, 0 0 0 2px rgba(181, 58, 58, 0.2) inset; }
+    50% { box-shadow: 0 0 20px #b53a3a, 0 0 30px #ff8888, 0 0 0 2px rgba(181, 58, 58, 0.2) inset; }
+    100% { box-shadow: 0 0 5px #b53a3a, 0 0 0 2px rgba(181, 58, 58, 0.2) inset; }
+}
+
+.mobile-menu {
+    position: fixed; top: 0; left: -100%; width: 320px; height: 100vh;
+    background: linear-gradient(145deg, #1a0a0a, #2a1a1a);
+    border-right: 3px solid #b53a3a; padding: 25px 20px;
+    transition: left 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+    z-index: 1003; overflow-y: auto; backdrop-filter: blur(15px);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+}
+.mobile-menu.active { left: 0; }
+
+.menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; position: relative; }
+.menu-header::after {
+    content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, #b53a3a, transparent);
+    box-shadow: 0 0 10px #b53a3a; animation: pulse-divider 2s infinite ease-in-out;
+}
+@keyframes pulse-divider { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; box-shadow: 0 0 15px #b53a3a; } }
+.menu-header h3 { color: #b53a3a; font-family: 'Orbitron', sans-serif; font-size: 1rem; margin: 0; }
+
+.close-menu {
+    background: rgba(181, 58, 58, 0.1); border: 1px solid #b53a3a;
+    color: #b53a3a; font-size: 1.5rem; cursor: pointer;
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    animation: pulsar-x 2s infinite alternate;
+}
+@keyframes pulsar-x { 0% { box-shadow: 0 0 5px #b53a3a; } 100% { box-shadow: 0 0 15px #b53a3a, 0 0 25px #ff8888; } }
+
+.menu-item a {
+    display: block; color: #e0d5c0; text-decoration: none;
+    padding: 12px 15px; border-radius: 6px; border-left: 3px solid transparent;
+    background: rgba(255, 255, 255, 0.03); transition: all 0.3s ease;
+    margin-bottom: 8px; font-family: 'Cinzel', serif;
+}
+.menu-item a:hover, .menu-item a.active {
+    border-left-color: #b53a3a; background: rgba(181, 58, 58, 0.15); color: #fff;
+}
+.menu-item.main-title a { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; color: #b53a3a; }
+.menu-item.sub-page a { padding-left: 30px; font-size: 0.9rem; }
+
+.menu-footer {
+    margin-top: 20px; padding-top: 15px; border-top: 2px solid transparent;
+    border-image: linear-gradient(90deg, transparent, #b53a3a, transparent) 1;
+    text-align: center; color: #b53a3a; font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+}
+.pulse { display: inline-block; width: 8px; height: 8px; background: #b53a3a; border-radius: 50%; margin-right: 8px; animation: blink 1.5s infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+@media screen and (max-width: 768px) {
+    .parchment { margin: 40px 15px; padding: 30px 20px; }
+    h1 { font-size: 1.8rem; }
+    h2 { font-size: 1.3rem; }
+    p { font-size: 1rem; }
+    .video-container { aspect-ratio: auto; height: 300px; } 
+}
+</style>
+</head>
+<body>
+    <!-- HAMBURGER -->
+    <div class="mobile-nav">
+        <button class="hamburger-btn" id="hamburgerBtn">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="mobile-menu" id="mobileMenu">
+            <div class="menu-header">
+                <h3>THE MARS ABYSS</h3>
+                <button class="close-menu" id="closeMenu">✕</button>
+            </div>
+            <div class="menu-content">
+                <div class="menu-item main-title"><a href="index.html">Home</a></div>
+                <div class="menu-item sub-page"><a href="mai-master-artificial-intelligence.html">MAI</a></div>
+                <div class="menu-item main-title"><a href="contact.html">Contact</a></div>
+            </div>
+            <div class="menu-footer">
+                <span class="pulse"></span> BACK TO MAI
+            </div>
+        </nav>
+    </div>
+
+    <div class="parchment">
+        <a href="mai-master-artificial-intelligence.html" class="back-btn">← Back to MAI</a>
+        <h1>Emotional Resonance</h1>
+        
+        <div class="video-container">
+            <video controls autoplay muted loop playsinline poster="images/the-sound-of-nostalgia-poster.jpg">
+                <!-- Your video is 1280x720, so it will fit this 16:9 box perfectly -->
+                <source src="videos/the-sound-of-nostalgia.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <h2>The Collective Emotional State</h2>
+        <p>MAI monitors collective emotional states across domes, adjusting lighting, music, and environmental factors to maintain optimal psychological well-being. She's reduced clinical depression rates by 87% compared to Earth averages.</p>
+    </div>
+
+    <script>
+
+        // ===== VIDEO PROTECTION =====
+(function() {
+document.querySelectorAll('video').forEach(video => {
+video.setAttribute('controlslist', 'nodownload');
+video.addEventListener('contextmenu', (e) => e.preventDefault());
+video.addEventListener('dragstart', (e) => e.preventDefault());
+});
+document.addEventListener('keydown', (e) => {
+const isVideo = e.target.tagName === 'VIDEO' || e.target.closest('video');
+if (isVideo && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C')) {
+e.preventDefault();
+}
+});
+})();
+
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const closeMenu = document.getElementById('closeMenu');
+        const mobileMenu = document.getElementById('mobileMenu');
+        hamburgerBtn.addEventListener('click', () => { mobileMenu.classList.add('active'); });
+        closeMenu.addEventListener('click', () => { mobileMenu.classList.remove('active'); });
+    </script>
+</body>
+</html>
